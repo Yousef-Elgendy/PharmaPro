@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Catalog — PharmaPro</title>
+  <title data-i18n="page.products.title">Catalog — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,18 +14,18 @@
       <main class="page-content">
         <div class="toolbar">
           <div class="toolbar-group">
-            <input id="search" class="input" type="search" placeholder="Search name, SKU, barcode..." style="min-width:240px;" />
-            <select id="cat-filter" class="select"><option value="">All Categories</option></select>
+            <input id="search" class="input" type="search" data-i18n-placeholder="products.searchPlaceholder" placeholder="Search name, SKU, barcode..." style="min-width:240px;" />
+            <select id="cat-filter" class="select"><option value="" data-i18n="products.allCategories">All Categories</option></select>
             <select id="status-filter" class="select">
-              <option value="">All Stock Statuses</option>
-              <option value="in_stock">In Stock</option>
-              <option value="low_stock">Low Stock</option>
-              <option value="out_of_stock">Out of Stock</option>
+              <option value="" data-i18n="products.allStockStatuses">All Stock Statuses</option>
+              <option value="in_stock" data-i18n="stock.in_stock">In Stock</option>
+              <option value="low_stock" data-i18n="stock.low_stock">Low Stock</option>
+              <option value="out_of_stock" data-i18n="stock.out_of_stock">Out of Stock</option>
             </select>
           </div>
           <div class="toolbar-group" id="write-actions" style="display:none;">
-            <button id="manage-cats-btn" class="btn btn-secondary">Categories</button>
-            <button id="add-product-btn" class="btn btn-primary">+ Add Medicine</button>
+            <button id="manage-cats-btn" class="btn btn-secondary" data-i18n="products.categories">Categories</button>
+            <button id="add-product-btn" class="btn btn-primary" data-i18n="products.addMedicine">+ Add Medicine</button>
           </div>
         </div>
 
@@ -35,8 +35,8 @@
           <div class="pagination" style="border-top:none;">
             <span id="page-info"></span>
             <div class="toolbar-group">
-              <button id="prev-btn" class="btn btn-secondary btn-sm">Previous</button>
-              <button id="next-btn" class="btn btn-secondary btn-sm">Next</button>
+              <button id="prev-btn" class="btn btn-secondary btn-sm" data-i18n="common.previous">Previous</button>
+              <button id="next-btn" class="btn btn-secondary btn-sm" data-i18n="common.next">Next</button>
             </div>
           </div>
         </div>
@@ -48,48 +48,48 @@
   <div id="product-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="product-modal-title" style="font-weight:700;">Add Medicine</h3>
+        <h3 id="product-modal-title" style="font-weight:700;" data-i18n="products.addMedicineTitle">Add Medicine</h3>
         <button class="btn btn-ghost btn-sm" data-close="product-modal">✕</button>
       </div>
       <form id="product-form">
         <div class="modal-body">
           <input type="hidden" id="p-id" />
           <div class="form-group">
-            <label class="form-label">Medicine Name *</label>
+            <label class="form-label" data-i18n="products.medicineName">Medicine Name *</label>
             <input id="p-name" class="input" required />
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">SKU *</label>
+              <label class="form-label" data-i18n="products.sku">SKU *</label>
               <input id="p-sku" class="input" required />
             </div>
             <div class="form-group">
-              <label class="form-label">Barcode</label>
+              <label class="form-label" data-i18n="products.barcode">Barcode</label>
               <input id="p-barcode" class="input" />
             </div>
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Selling Price (EGP) *</label>
+              <label class="form-label" data-i18n="products.sellingPrice">Selling Price (EGP) *</label>
               <input id="p-price" class="input" type="number" step="0.01" min="0.01" required />
             </div>
             <div class="form-group">
-              <label class="form-label">Reorder Level *</label>
+              <label class="form-label" data-i18n="products.reorderLevel">Reorder Level *</label>
               <input id="p-reorder" class="input" type="number" min="0" value="10" required />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Category *</label>
+            <label class="form-label" data-i18n="products.category">Category *</label>
             <select id="p-category" class="select" required></select>
           </div>
           <div class="form-group">
-            <label class="form-label">Image URL</label>
+            <label class="form-label" data-i18n="products.imageUrl">Image URL</label>
             <input id="p-image" class="input" type="url" placeholder="https://..." />
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close="product-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Medicine</button>
+          <button type="button" class="btn btn-secondary" data-close="product-modal" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="products.saveMedicine">Save Medicine</button>
         </div>
       </form>
     </div>
@@ -99,14 +99,14 @@
   <div id="cat-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 style="font-weight:700;">Manage Categories</h3>
+        <h3 style="font-weight:700;" data-i18n="products.manageCategories">Manage Categories</h3>
         <button class="btn btn-ghost btn-sm" data-close="cat-modal">✕</button>
       </div>
       <div class="modal-body">
         <form id="cat-form" style="display:flex;gap:8px;margin-bottom:16px;">
-          <input id="c-name" class="input" placeholder="New category name" required style="flex:1;" />
-          <input id="c-desc" class="input" placeholder="Description" style="flex:1;" />
-          <button type="submit" class="btn btn-primary">Add</button>
+          <input id="c-name" class="input" data-i18n-placeholder="products.newCategoryName" placeholder="New category name" required style="flex:1;" />
+          <input id="c-desc" class="input" data-i18n-placeholder="products.description" placeholder="Description" style="flex:1;" />
+          <button type="submit" class="btn btn-primary" data-i18n="common.add">Add</button>
         </form>
         <div id="cat-list"></div>
       </div>
@@ -117,6 +117,7 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth();
     const canWrite = auth.hasRole('Admin', 'StockManager');
@@ -126,13 +127,20 @@
     let products = [];
 
     if (user) {
-      renderShell('Products & Categories', '/products.html');
+      renderShell('products.pageTitle', '/products.html');
       if (canWrite) document.getElementById('write-actions').style.display = 'flex';
       init();
     }
 
     document.querySelectorAll('[data-close]').forEach(btn =>
       btn.addEventListener('click', () => ui.closeModal(btn.dataset.close)));
+
+    document.addEventListener('languageChanged', async () => {
+      if (!user) return;
+      updateProductModalTitle();
+      await loadCategories();
+      await loadProducts();
+    });
 
     async function init() {
       await loadCategories();
@@ -144,14 +152,18 @@
       categories = res.data;
       const filterEl = document.getElementById('cat-filter');
       const modalEl = document.getElementById('p-category');
-      filterEl.innerHTML = '<option value="">All Categories</option>' +
+      const selectedFilter = filterEl.value;
+      const selectedModal = modalEl.value;
+      filterEl.innerHTML = `<option value="">${t('products.allCategories')}</option>` +
         categories.map(c => `<option value="${c.id}">${ui.esc(c.name)}</option>`).join('');
       modalEl.innerHTML = categories.map(c => `<option value="${c.id}">${ui.esc(c.name)}</option>`).join('');
+      filterEl.value = selectedFilter;
+      modalEl.value = selectedModal;
 
       document.getElementById('cat-list').innerHTML = categories.map(c => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);">
-          <div><strong>${ui.esc(c.name)}</strong> <span style="color:var(--text-muted);font-size:12px;">(${c.productCount} items)</span></div>
-          <button class="btn btn-secondary btn-sm" onclick="window.deactivateCategory(${c.id})">Deactivate</button>
+          <div><strong>${ui.esc(c.name)}</strong> <span style="color:var(--text-muted);font-size:12px;">(${t('products.categoryItems', { count: ui.number(c.productCount) })})</span></div>
+          <button class="btn btn-secondary btn-sm" onclick="window.deactivateCategory(${c.id})">${t('common.deactivate')}</button>
         </div>
       `).join('');
     }
@@ -170,7 +182,7 @@
 
       const grid = document.getElementById('product-grid');
       if (!products.length) {
-        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No medicines match your filters.</div>`;
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">${t('products.noMedicines')}</div>`;
         document.getElementById('pagination-bar').style.display = 'none';
         return;
       }
@@ -187,14 +199,14 @@
               ${ui.stockBadge(p.stockStatus, p.availableStock)}
             </div>
             <div class="product-name">${ui.esc(p.name)}</div>
-            <div class="product-meta">SKU: ${ui.esc(p.sku)} ${p.barcode ? `• ${ui.esc(p.barcode)}` : ''}</div>
+            <div class="product-meta">${t('products.skuLabel', { sku: ui.esc(p.sku) })} ${p.barcode ? `• ${ui.esc(p.barcode)}` : ''}</div>
           </div>
           <div class="product-footer">
             <span class="price-tag">${ui.money(p.price)}</span>
             ${canWrite ? `
               <div style="display:flex;gap:6px;">
-                <button class="btn btn-secondary btn-sm" onclick="window.editProduct(${p.id})">Edit</button>
-                <button class="btn btn-ghost btn-sm" onclick="window.deactivateProduct(${p.id})">Hide</button>
+                <button class="btn btn-secondary btn-sm" onclick="window.editProduct(${p.id})">${t('common.edit')}</button>
+                <button class="btn btn-ghost btn-sm" onclick="window.deactivateProduct(${p.id})">${t('products.hide')}</button>
               </div>
             ` : ''}
           </div>
@@ -202,7 +214,11 @@
       `).join('');
 
       document.getElementById('pagination-bar').style.display = 'block';
-      document.getElementById('page-info').textContent = `Page ${page} of ${totalPages} (${totalCount} medicines)`;
+      document.getElementById('page-info').textContent = t('common.pageOfCount', {
+        page: ui.number(page),
+        total: ui.number(totalPages),
+        count: ui.number(totalCount)
+      });
       document.getElementById('prev-btn').disabled = page <= 1;
       document.getElementById('next-btn').disabled = page >= totalPages;
     }
@@ -214,18 +230,23 @@
     document.getElementById('next-btn').addEventListener('click', () => { if (page < totalPages) { page++; loadProducts(); } });
 
     document.getElementById('add-product-btn')?.addEventListener('click', () => {
-      document.getElementById('product-modal-title').textContent = 'Add Medicine';
       document.getElementById('product-form').reset();
       document.getElementById('p-id').value = '';
+      updateProductModalTitle();
       ui.openModal('product-modal');
     });
 
     document.getElementById('manage-cats-btn')?.addEventListener('click', () => ui.openModal('cat-modal'));
 
+    function updateProductModalTitle() {
+      const isEdit = Boolean(document.getElementById('p-id').value);
+      document.getElementById('product-modal-title').textContent =
+        isEdit ? t('products.editMedicineTitle') : t('products.addMedicineTitle');
+    }
+
     window.editProduct = (id) => {
       const p = products.find(x => x.id === id);
       if (!p) return;
-      document.getElementById('product-modal-title').textContent = 'Edit Medicine';
       document.getElementById('p-id').value = p.id;
       document.getElementById('p-name').value = p.name;
       document.getElementById('p-sku').value = p.sku;
@@ -234,14 +255,15 @@
       document.getElementById('p-reorder').value = p.reorderLevel;
       document.getElementById('p-category').value = p.categoryId;
       document.getElementById('p-image').value = p.imageUrl || '';
+      updateProductModalTitle();
       ui.openModal('product-modal');
     };
 
     window.deactivateProduct = async (id) => {
-      if (!confirm('Deactivate this medicine? Historical sales remain intact.')) return;
+      if (!confirm(t('products.deactivateConfirm'))) return;
       try {
         await api.patch(`/products/${id}/deactivate`);
-        ui.toast('Medicine deactivated.');
+        ui.toast(t('products.medicineDeactivated'));
         loadProducts();
       } catch (err) { ui.toast(err.message, 'error'); }
     };
@@ -249,7 +271,7 @@
     window.deactivateCategory = async (id) => {
       try {
         await api.patch(`/categories/${id}/deactivate`);
-        ui.toast('Category deactivated.');
+        ui.toast(t('products.categoryDeactivated'));
         await loadCategories();
         loadProducts();
       } catch (err) { ui.toast(err.message, 'error'); }
@@ -270,7 +292,7 @@
       try {
         if (id) await api.put(`/products/${id}`, body);
         else await api.post('/products', body);
-        ui.toast(id ? 'Medicine updated.' : 'Medicine added.');
+        ui.toast(id ? t('products.medicineUpdated') : t('products.medicineAdded'));
         ui.closeModal('product-modal');
         loadProducts();
       } catch (err) { ui.toast(err.message, 'error'); }
@@ -284,7 +306,7 @@
           description: document.getElementById('c-desc').value.trim() || null
         });
         document.getElementById('cat-form').reset();
-        ui.toast('Category added.');
+        ui.toast(t('products.categoryAdded'));
         loadCategories();
       } catch (err) { ui.toast(err.message, 'error'); }
     });

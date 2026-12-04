@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>User Management — PharmaPro</title>
+  <title data-i18n="page.users.title">User Management — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,20 +14,20 @@
       <main class="page-content">
         <div class="toolbar">
           <div class="toolbar-group">
-            <input id="search" class="input" type="search" placeholder="Search name or email..." style="min-width:220px;" />
+            <input id="search" class="input" type="search" data-i18n-placeholder="users.searchPlaceholder" placeholder="Search name or email..." style="min-width:220px;" />
             <select id="role-filter" class="select">
-              <option value="">All Roles</option>
-              <option value="Admin">Admin</option>
-              <option value="SalesClerk">SalesClerk</option>
-              <option value="StockManager">StockManager</option>
+              <option value="" data-i18n="users.allRoles">All Roles</option>
+              <option value="Admin" data-i18n="role.Admin">Admin</option>
+              <option value="SalesClerk" data-i18n="role.SalesClerk">SalesClerk</option>
+              <option value="StockManager" data-i18n="role.StockManager">StockManager</option>
             </select>
             <select id="active-filter" class="select">
-              <option value="">All Statuses</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
+              <option value="" data-i18n="users.allStatuses">All Statuses</option>
+              <option value="true" data-i18n="common.active">Active</option>
+              <option value="false" data-i18n="common.inactive">Inactive</option>
             </select>
           </div>
-          <button id="add-user-btn" class="btn btn-primary">+ Create User</button>
+          <button id="add-user-btn" class="btn btn-primary" data-i18n="users.createUser">+ Create User</button>
         </div>
 
         <div class="card">
@@ -35,12 +35,12 @@
             <table>
               <thead>
                 <tr>
-                  <th>Full Name</th>
-                  <th>Email</th>
-                  <th>Role</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                  <th>Actions</th>
+                  <th data-i18n="users.fullNameHeader">Full Name</th>
+                  <th data-i18n="users.emailHeader">Email</th>
+                  <th data-i18n="users.roleHeader">Role</th>
+                  <th data-i18n="common.status">Status</th>
+                  <th data-i18n="users.created">Created</th>
+                  <th data-i18n="common.actions">Actions</th>
                 </tr>
               </thead>
               <tbody id="users-tbody"></tbody>
@@ -55,36 +55,36 @@
   <div id="user-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="user-modal-title" style="font-weight:700;">Create User</h3>
+        <h3 id="user-modal-title" style="font-weight:700;" data-i18n="users.createUserTitle">Create User</h3>
         <button class="btn btn-ghost btn-sm" data-close="user-modal">✕</button>
       </div>
       <form id="user-form">
         <div class="modal-body">
           <input type="hidden" id="u-id" />
           <div class="form-group">
-            <label class="form-label">Full Name *</label>
+            <label class="form-label" data-i18n="users.fullName">Full Name *</label>
             <input id="u-name" class="input" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Email *</label>
+            <label class="form-label" data-i18n="users.email">Email *</label>
             <input id="u-email" class="input" type="email" required />
           </div>
           <div class="form-group" id="u-pass-group">
-            <label class="form-label">Password *</label>
+            <label class="form-label" data-i18n="users.password">Password *</label>
             <input id="u-pass" class="input" type="password" minlength="6" />
           </div>
           <div class="form-group">
-            <label class="form-label">Role *</label>
+            <label class="form-label" data-i18n="users.role">Role *</label>
             <select id="u-role" class="select" required>
-              <option value="Admin">Admin</option>
-              <option value="SalesClerk">SalesClerk</option>
-              <option value="StockManager">StockManager</option>
+              <option value="Admin" data-i18n="role.Admin">Admin</option>
+              <option value="SalesClerk" data-i18n="role.SalesClerk">SalesClerk</option>
+              <option value="StockManager" data-i18n="role.StockManager">StockManager</option>
             </select>
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close="user-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save User</button>
+          <button type="button" class="btn btn-secondary" data-close="user-modal" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="users.saveUser">Save User</button>
         </div>
       </form>
     </div>
@@ -94,17 +94,24 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth(['Admin']);
     let users = [];
 
     if (user) {
-      renderShell('User Management', '/users.html');
+      renderShell('users.pageTitle', '/users.html');
       loadUsers();
     }
 
     document.querySelectorAll('[data-close]').forEach(b =>
       b.addEventListener('click', () => ui.closeModal(b.dataset.close)));
+
+    document.addEventListener('languageChanged', () => {
+      if (!user) return;
+      updateUserModalTitle();
+      loadUsers();
+    });
 
     async function loadUsers() {
       const q = new URLSearchParams({ pageSize: 50 });
@@ -121,49 +128,57 @@
         <tr>
           <td><strong>${ui.esc(u.fullName)}</strong></td>
           <td>${ui.esc(u.email)}</td>
-          <td><span class="badge badge-teal">${ui.esc(u.role)}</span></td>
-          <td>${u.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-muted">Inactive</span>'}</td>
+          <td><span class="badge badge-teal">${ui.roleLabel(u.role)}</span></td>
+          <td>${u.isActive
+            ? `<span class="badge badge-success">${t('common.active')}</span>`
+            : `<span class="badge badge-muted">${t('common.inactive')}</span>`}</td>
           <td>${ui.date(u.createdAt)}</td>
           <td>
-            <button class="btn btn-secondary btn-sm" onclick="window.editUser(${u.id})">Edit</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.editUser(${u.id})">${t('common.edit')}</button>
             ${u.isActive && u.id !== user.userId
-              ? `<button class="btn btn-ghost btn-sm" onclick="window.deactivateUser(${u.id})">Deactivate</button>`
+              ? `<button class="btn btn-ghost btn-sm" onclick="window.deactivateUser(${u.id})">${t('common.deactivate')}</button>`
               : ''}
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="6" class="empty-state">No users found.</td></tr>`;
+      `).join('') || `<tr><td colspan="6" class="empty-state">${t('users.noUsers')}</td></tr>`;
     }
 
     ['search', 'role-filter', 'active-filter'].forEach(id =>
       document.getElementById(id).addEventListener('input', loadUsers));
 
     document.getElementById('add-user-btn').addEventListener('click', () => {
-      document.getElementById('user-modal-title').textContent = 'Create User';
       document.getElementById('user-form').reset();
       document.getElementById('u-id').value = '';
       document.getElementById('u-pass-group').style.display = 'flex';
       document.getElementById('u-pass').required = true;
+      updateUserModalTitle();
       ui.openModal('user-modal');
     });
+
+    function updateUserModalTitle() {
+      const isEdit = Boolean(document.getElementById('u-id').value);
+      document.getElementById('user-modal-title').textContent =
+        isEdit ? t('users.editUserTitle') : t('users.createUserTitle');
+    }
 
     window.editUser = (id) => {
       const u = users.find(x => x.id === id);
       if (!u) return;
-      document.getElementById('user-modal-title').textContent = 'Edit User';
       document.getElementById('u-id').value = u.id;
       document.getElementById('u-name').value = u.fullName;
       document.getElementById('u-email').value = u.email;
       document.getElementById('u-role').value = u.role;
       document.getElementById('u-pass-group').style.display = 'none';
       document.getElementById('u-pass').required = false;
+      updateUserModalTitle();
       ui.openModal('user-modal');
     };
 
     window.deactivateUser = async (id) => {
-      if (!confirm('Deactivate this user?')) return;
+      if (!confirm(t('users.deactivateConfirm'))) return;
       try {
         await api.patch(`/users/${id}/deactivate`);
-        ui.toast('User deactivated.');
+        ui.toast(t('users.userDeactivated'));
         loadUsers();
       } catch (err) { ui.toast(err.message, 'error'); }
     };
@@ -178,7 +193,7 @@
             email: document.getElementById('u-email').value.trim()
           });
           await api.put(`/users/${id}/role`, { role: document.getElementById('u-role').value });
-          ui.toast('User updated.');
+          ui.toast(t('users.userUpdated'));
         } else {
           await api.post('/users', {
             fullName: document.getElementById('u-name').value.trim(),
@@ -186,7 +201,7 @@
             password: document.getElementById('u-pass').value,
             role: document.getElementById('u-role').value
           });
-          ui.toast('User created.');
+          ui.toast(t('users.userCreated'));
         }
         ui.closeModal('user-modal');
         loadUsers();

@@ -1,3 +1,5 @@
+import { t, formatMoney, formatDate, formatDateTime, formatNumber } from '/js/i18n.js';
+
 export const ui = {
   toast(message, type = 'success') {
     let container = document.getElementById('toast-container');
@@ -15,19 +17,19 @@ export const ui = {
   },
 
   money(amount) {
-    return `${Number(amount || 0).toFixed(2)} EGP`;
+    return formatMoney(amount);
   },
 
   date(iso) {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+    return formatDate(iso);
   },
 
   dateTime(iso) {
-    if (!iso) return '—';
-    return new Date(iso).toLocaleString('en-GB', {
-      year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-    });
+    return formatDateTime(iso);
+  },
+
+  number(value, options) {
+    return formatNumber(value, options);
   },
 
   esc(str) {
@@ -38,33 +40,48 @@ export const ui = {
       .replace(/"/g, '&quot;');
   },
 
+  roleLabel(role) {
+    return t(`role.${role}`);
+  },
+
+  paymentLabel(method) {
+    return t(`payment.${method}`);
+  },
+
+  saleStatusLabel(status) {
+    return t(`saleStatus.${status}`);
+  },
+
   stockBadge(status, qty) {
+    const quantity = formatNumber(qty);
     if (status === 'out_of_stock' || qty === 0)
-      return `<span class="badge badge-danger">Out of Stock (0)</span>`;
+      return `<span class="badge badge-danger">${t('stock.out_of_stock')} (${quantity})</span>`;
     if (status === 'low_stock')
-      return `<span class="badge badge-warning">Low Stock (${qty})</span>`;
-    return `<span class="badge badge-success">In Stock (${qty})</span>`;
+      return `<span class="badge badge-warning">${t('stock.low_stock')} (${quantity})</span>`;
+    return `<span class="badge badge-success">${t('stock.in_stock')} (${quantity})</span>`;
   },
 
   batchBadge(status) {
     const map = {
-      active: ['badge-success', 'OK'],
-      near_expiry: ['badge-warning', 'Near Expiry'],
-      expired: ['badge-danger', 'Expired'],
-      depleted: ['badge-muted', 'Depleted']
+      active: ['badge-success', 'batch.active'],
+      near_expiry: ['badge-warning', 'batch.near_expiry'],
+      expired: ['badge-danger', 'batch.expired'],
+      depleted: ['badge-muted', 'batch.depleted']
     };
-    const [cls, label] = map[status] || ['badge-muted', status];
+    const [cls, labelKey] = map[status] || ['badge-muted', null];
+    const label = labelKey ? t(labelKey) : status;
     return `<span class="badge ${cls}">${label}</span>`;
   },
 
   movementBadge(type) {
     const map = {
-      StockIn: ['badge-success', 'StockIn'],
-      Sale: ['badge-info', 'Sale'],
-      Adjustment: ['badge-warning', 'Adjustment'],
-      VoidReturn: ['badge-danger', 'VoidReturn']
+      StockIn: ['badge-success', 'movement.StockIn'],
+      Sale: ['badge-info', 'movement.Sale'],
+      Adjustment: ['badge-warning', 'movement.Adjustment'],
+      VoidReturn: ['badge-danger', 'movement.VoidReturn']
     };
-    const [cls, label] = map[type] || ['badge-muted', type];
+    const [cls, labelKey] = map[type] || ['badge-muted', null];
+    const label = labelKey ? t(labelKey) : type;
     return `<span class="badge ${cls}">${label}</span>`;
   },
 

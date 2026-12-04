@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard — PharmaPro</title>
+  <title data-i18n="page.dashboard.title">Dashboard — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -15,25 +15,25 @@
         <div class="toolbar">
           <div class="toolbar-group">
             <select id="trend-days" class="select">
-              <option value="7">Sales Trend: Last 7 Days</option>
-              <option value="30">Sales Trend: Last 30 Days</option>
+              <option value="7" data-i18n="dashboard.trend7">Sales Trend: Last 7 Days</option>
+              <option value="30" data-i18n="dashboard.trend30">Sales Trend: Last 30 Days</option>
             </select>
             <select id="expiry-days" class="select">
-              <option value="15">Expiry Window: 15 Days</option>
-              <option value="30" selected>Expiry Window: 30 Days</option>
-              <option value="60">Expiry Window: 60 Days</option>
+              <option value="15" data-i18n="dashboard.expiry15">Expiry Window: 15 Days</option>
+              <option value="30" selected data-i18n="dashboard.expiry30">Expiry Window: 30 Days</option>
+              <option value="60" data-i18n="dashboard.expiry60">Expiry Window: 60 Days</option>
             </select>
           </div>
           <div class="toolbar-group">
-            <a href="/pos.html" class="btn btn-primary btn-sm" id="qa-pos" style="display:none;">Open POS Terminal</a>
-            <a href="/stock-in.html" class="btn btn-secondary btn-sm" id="qa-stockin" style="display:none;">Record Stock-In</a>
+            <a href="/pos.html" class="btn btn-primary btn-sm" id="qa-pos" style="display:none;" data-i18n="dashboard.openPos">Open POS Terminal</a>
+            <a href="/stock-in.html" class="btn btn-secondary btn-sm" id="qa-stockin" style="display:none;" data-i18n="dashboard.recordStockIn">Record Stock-In</a>
           </div>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">Active Medicines</div>
+              <div class="kpi-label" data-i18n="dashboard.activeMedicines">Active Medicines</div>
               <div id="kpi-products" class="kpi-value">—</div>
               <div id="kpi-units" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
             </div>
@@ -41,15 +41,15 @@
           </div>
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">Low-Stock Alerts</div>
+              <div class="kpi-label" data-i18n="dashboard.lowStockAlerts">Low-Stock Alerts</div>
               <div id="kpi-low" class="kpi-value" style="color:var(--warning);">—</div>
-              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">At or below reorder level</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;" data-i18n="dashboard.atOrBelowReorder">At or below reorder level</div>
             </div>
             <div class="kpi-icon" style="background:var(--warning-soft);color:#92400e;">!</div>
           </div>
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">Near-Expiry Batches</div>
+              <div class="kpi-label" data-i18n="dashboard.nearExpiryBatches">Near-Expiry Batches</div>
               <div id="kpi-expiry" class="kpi-value" style="color:var(--danger);">—</div>
               <div id="kpi-expired-sub" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
             </div>
@@ -57,7 +57,7 @@
           </div>
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">Today's Sales</div>
+              <div class="kpi-label" data-i18n="dashboard.todaysSales">Today's Sales</div>
               <div id="kpi-today-sales" class="kpi-value">—</div>
               <div id="kpi-total-sales" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
             </div>
@@ -67,11 +67,11 @@
 
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:20px;">
           <div class="card">
-            <div class="card-header"><div class="card-title">Daily Completed Sales Trend</div></div>
+            <div class="card-header"><div class="card-title" data-i18n="dashboard.dailyTrend">Daily Completed Sales Trend</div></div>
             <div class="card-body" id="sales-chart"></div>
           </div>
           <div class="card">
-            <div class="card-header"><div class="card-title">Top-Selling Medicines</div></div>
+            <div class="card-header"><div class="card-title" data-i18n="dashboard.topSelling">Top-Selling Medicines</div></div>
             <div class="card-body" id="top-products"></div>
           </div>
         </div>
@@ -79,12 +79,12 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;">
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Low-Stock Alerts</div>
-              <a href="/stock-in.html" class="btn btn-secondary btn-sm">Restock →</a>
+              <div class="card-title" data-i18n="dashboard.lowStockAlerts">Low-Stock Alerts</div>
+              <a href="/stock-in.html" class="btn btn-secondary btn-sm"><span data-i18n="dashboard.restock">Restock</span> <span class="dir-icon" aria-hidden="true">→</span></a>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Medicine</th><th>Available</th><th>Reorder At</th></tr></thead>
+                <thead><tr><th data-i18n="dashboard.medicine">Medicine</th><th data-i18n="dashboard.available">Available</th><th data-i18n="dashboard.reorderAt">Reorder At</th></tr></thead>
                 <tbody id="low-stock-tbody"></tbody>
               </table>
             </div>
@@ -92,12 +92,12 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title">Near-Expiry Batches</div>
-              <a href="/inventory.html?status=near_expiry" class="btn btn-secondary btn-sm">View Batches →</a>
+              <div class="card-title" data-i18n="dashboard.nearExpiryBatches">Near-Expiry Batches</div>
+              <a href="/inventory.html?status=near_expiry" class="btn btn-secondary btn-sm"><span data-i18n="dashboard.viewBatches">View Batches</span> <span class="dir-icon" aria-hidden="true">→</span></a>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Medicine / Batch</th><th>Expiry</th><th>Remaining</th></tr></thead>
+                <thead><tr><th data-i18n="dashboard.medicineBatch">Medicine / Batch</th><th data-i18n="dashboard.expiry">Expiry</th><th data-i18n="dashboard.remaining">Remaining</th></tr></thead>
                 <tbody id="near-expiry-tbody"></tbody>
               </table>
             </div>

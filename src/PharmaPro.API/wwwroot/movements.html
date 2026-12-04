@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Movement Log — PharmaPro</title>
+  <title data-i18n="page.movements.title">Movement Log — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,13 +14,13 @@
       <main class="page-content">
         <div class="toolbar">
           <div class="toolbar-group">
-            <select id="prod-filter" class="select"><option value="">All Products</option></select>
+            <select id="prod-filter" class="select"><option value="" data-i18n="movements.allProducts">All Products</option></select>
             <select id="type-filter" class="select">
-              <option value="">All Movement Types</option>
-              <option value="StockIn">StockIn</option>
-              <option value="Sale">Sale</option>
-              <option value="Adjustment">Adjustment</option>
-              <option value="VoidReturn">VoidReturn</option>
+              <option value="" data-i18n="movements.allTypes">All Movement Types</option>
+              <option value="StockIn" data-i18n="movement.StockIn">StockIn</option>
+              <option value="Sale" data-i18n="movement.Sale">Sale</option>
+              <option value="Adjustment" data-i18n="movement.Adjustment">Adjustment</option>
+              <option value="VoidReturn" data-i18n="movement.VoidReturn">VoidReturn</option>
             </select>
             <input id="from-date" class="input" type="date" />
             <input id="to-date" class="input" type="date" />
@@ -32,14 +32,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>Timestamp</th>
-                  <th>Type</th>
-                  <th>Medicine</th>
-                  <th>Batch #</th>
-                  <th>Delta</th>
-                  <th>After</th>
-                  <th>Reference / Reason</th>
-                  <th>User</th>
+                  <th data-i18n="movements.timestamp">Timestamp</th>
+                  <th data-i18n="movements.type">Type</th>
+                  <th data-i18n="movements.medicine">Medicine</th>
+                  <th data-i18n="movements.batchNumber">Batch #</th>
+                  <th data-i18n="movements.delta">Delta</th>
+                  <th data-i18n="movements.after">After</th>
+                  <th data-i18n="movements.referenceReason">Reference / Reason</th>
+                  <th data-i18n="movements.user">User</th>
                 </tr>
               </thead>
               <tbody id="mov-tbody"></tbody>
@@ -48,8 +48,8 @@
           <div class="pagination">
             <span id="page-info"></span>
             <div class="toolbar-group">
-              <button id="prev-btn" class="btn btn-secondary btn-sm">Previous</button>
-              <button id="next-btn" class="btn btn-secondary btn-sm">Next</button>
+              <button id="prev-btn" class="btn btn-secondary btn-sm" data-i18n="common.previous">Previous</button>
+              <button id="next-btn" class="btn btn-secondary btn-sm" data-i18n="common.next">Next</button>
             </div>
           </div>
         </div>
@@ -61,18 +61,23 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth(['Admin', 'StockManager']);
     let page = 1, totalPages = 1;
 
     if (user) {
-      renderShell('Stock Movement Audit Log', '/movements.html');
+      renderShell('movements.pageTitle', '/movements.html');
       init();
     }
 
+    document.addEventListener('languageChanged', () => {
+      if (user) loadMovements();
+    });
+
     async function init() {
       const pRes = await api.get('/products?pageSize=100');
-      document.getElementById('prod-filter').innerHTML = '<option value="">All Products</option>' +
+      document.getElementById('prod-filter').innerHTML = `<option value="">${t('movements.allProducts')}</option>` +
         pRes.data.map(p => `<option value="${p.id}">${ui.esc(p.name)}</option>`).join('');
       loadMovements();
     }
@@ -98,15 +103,18 @@
           <td><strong>${ui.esc(m.productName)}</strong><br><span style="font-size:11px;color:var(--text-muted);">${ui.esc(m.productSKU)}</span></td>
           <td>${ui.esc(m.batchNumber)}</td>
           <td style="font-weight:700;color:${m.quantityChange >= 0 ? 'var(--success)' : 'var(--danger)'};">
-            ${m.quantityChange > 0 ? `+${m.quantityChange}` : m.quantityChange}
+            ${m.quantityChange > 0 ? `+${ui.number(m.quantityChange)}` : ui.number(m.quantityChange)}
           </td>
-          <td>${m.quantityAfter}</td>
-          <td>${ui.esc(m.reference || '—')}</td>
+          <td>${ui.number(m.quantityAfter)}</td>
+          <td>${ui.esc(m.reference || t('common.notAvailable'))}</td>
           <td>${ui.esc(m.userName)}</td>
         </tr>
-      `).join('') || `<tr><td colspan="8" class="empty-state">No stock movements match filters.</td></tr>`;
+      `).join('') || `<tr><td colspan="8" class="empty-state">${t('movements.noMovements')}</td></tr>`;
 
-      document.getElementById('page-info').textContent = `Page ${page} of ${totalPages}`;
+      document.getElementById('page-info').textContent = t('common.pageOf', {
+        page: ui.number(page),
+        total: ui.number(totalPages)
+      });
       document.getElementById('prev-btn').disabled = page <= 1;
       document.getElementById('next-btn').disabled = page >= totalPages;
     }

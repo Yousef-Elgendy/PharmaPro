@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stock-In Deliveries — PharmaPro</title>
+  <title data-i18n="page.stockIn.title">Stock-In Deliveries — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,35 +14,35 @@
       <main class="page-content">
         <div class="card" style="margin-bottom:24px;">
           <div class="card-header">
-            <div class="card-title">Record New Stock-In Delivery</div>
-            <button id="add-line-btn" type="button" class="btn btn-secondary btn-sm">+ Add Batch Row</button>
+            <div class="card-title" data-i18n="stockIn.recordNew">Record New Stock-In Delivery</div>
+            <button id="add-line-btn" type="button" class="btn btn-secondary btn-sm" data-i18n="stockIn.addBatchRow">+ Add Batch Row</button>
           </div>
           <form id="stockin-form" class="card-body">
             <div class="form-row">
               <div class="form-group">
-                <label class="form-label">Supplier *</label>
+                <label class="form-label" data-i18n="stockIn.supplier">Supplier *</label>
                 <select id="si-supplier" class="select" required></select>
               </div>
               <div class="form-group">
-                <label class="form-label">Reference / PO Number</label>
-                <input id="si-ref" class="input" placeholder="e.g., PO-2026-105" />
+                <label class="form-label" data-i18n="stockIn.referencePo">Reference / PO Number</label>
+                <input id="si-ref" class="input" data-i18n-placeholder="stockIn.referencePlaceholder" placeholder="e.g., PO-2026-105" />
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label">Notes</label>
-              <input id="si-notes" class="input" placeholder="Optional delivery notes" />
+              <label class="form-label" data-i18n="stockIn.notes">Notes</label>
+              <input id="si-notes" class="input" data-i18n-placeholder="stockIn.notesPlaceholder" placeholder="Optional delivery notes" />
             </div>
 
             <div class="table-wrap" style="margin:12px 0;">
               <table>
                 <thead>
                   <tr>
-                    <th>Medicine *</th>
-                    <th>Batch # *</th>
-                    <th>Expiry Date *</th>
-                    <th>Qty *</th>
-                    <th>Unit Cost (EGP) *</th>
-                    <th>Line Total</th>
+                    <th data-i18n="stockIn.medicine">Medicine *</th>
+                    <th data-i18n="stockIn.batchNumber">Batch # *</th>
+                    <th data-i18n="stockIn.expiryDate">Expiry Date *</th>
+                    <th data-i18n="stockIn.qty">Qty *</th>
+                    <th data-i18n="stockIn.unitCost">Unit Cost (EGP) *</th>
+                    <th data-i18n="stockIn.lineTotal">Line Total</th>
                     <th></th>
                   </tr>
                 </thead>
@@ -51,25 +51,25 @@
             </div>
 
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-              <div style="font-size:16px;font-weight:700;">Total Delivery Cost: <span id="si-total" style="color:var(--primary-text);">0.00 EGP</span></div>
-              <button type="submit" class="btn btn-primary">Confirm Stock-In</button>
+              <div style="font-size:16px;font-weight:700;"><span data-i18n="stockIn.totalDeliveryCost">Total Delivery Cost:</span> <span id="si-total" style="color:var(--primary-text);">0.00 EGP</span></div>
+              <button type="submit" class="btn btn-primary" data-i18n="stockIn.confirm">Confirm Stock-In</button>
             </div>
           </form>
         </div>
 
         <div class="card">
-          <div class="card-header"><div class="card-title">Past Stock-In Deliveries</div></div>
+          <div class="card-header"><div class="card-title" data-i18n="stockIn.pastDeliveries">Past Stock-In Deliveries</div></div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Date</th>
-                  <th>Supplier</th>
-                  <th>Reference</th>
-                  <th>Recorded By</th>
-                  <th>Batches</th>
-                  <th>Total Cost</th>
+                  <th data-i18n="stockIn.id">ID</th>
+                  <th data-i18n="stockIn.date">Date</th>
+                  <th data-i18n="stockIn.supplierColumn">Supplier</th>
+                  <th data-i18n="stockIn.reference">Reference</th>
+                  <th data-i18n="stockIn.recordedBy">Recorded By</th>
+                  <th data-i18n="stockIn.batches">Batches</th>
+                  <th data-i18n="stockIn.totalCost">Total Cost</th>
                 </tr>
               </thead>
               <tbody id="history-tbody"></tbody>
@@ -84,14 +84,22 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth(['Admin', 'StockManager']);
     let products = [];
 
     if (user) {
-      renderShell('Stock-In Deliveries', '/stock-in.html');
+      renderShell('stockIn.pageTitle', '/stock-in.html');
+      document.getElementById('si-total').textContent = ui.money(0);
       init();
     }
+
+    document.addEventListener('languageChanged', () => {
+      if (!user) return;
+      recalc();
+      loadHistory();
+    });
 
     async function init() {
       const [sRes, pRes] = await Promise.all([
@@ -110,12 +118,12 @@
       const prodOpts = products.map(p => `<option value="${p.id}">${ui.esc(p.name)} (${ui.esc(p.sku)})</option>`).join('');
       tr.innerHTML = `
         <td><select class="select line-prod" required>${prodOpts}</select></td>
-        <td><input class="input line-batch" placeholder="B-001" required style="width:110px;" /></td>
+        <td><input class="input line-batch" data-i18n-placeholder="stockIn.batchPlaceholder" placeholder="${t('stockIn.batchPlaceholder')}" required style="width:110px;" /></td>
         <td><input class="input line-expiry" type="date" required /></td>
         <td><input class="input line-qty" type="number" min="1" value="10" required style="width:80px;" /></td>
         <td><input class="input line-cost" type="number" min="0.01" step="0.01" value="10.00" required style="width:100px;" /></td>
-        <td class="line-sub" style="font-weight:600;">100.00 EGP</td>
-        <td><button type="button" class="btn btn-ghost btn-sm remove-row">✕</button></td>
+        <td class="line-sub" style="font-weight:600;">${ui.money(100)}</td>
+        <td><button type="button" class="btn btn-ghost btn-sm remove-row" data-i18n-title="stockIn.removeRow" data-i18n-aria-label="stockIn.removeRow" title="${t('stockIn.removeRow')}" aria-label="${t('stockIn.removeRow')}">✕</button></td>
       `;
       tr.querySelector('.remove-row').addEventListener('click', () => {
         if (document.querySelectorAll('#lines-tbody tr').length > 1) { tr.remove(); recalc(); }
@@ -156,7 +164,7 @@
           notes: document.getElementById('si-notes').value.trim() || null,
           items
         });
-        ui.toast('Stock-in delivery recorded!');
+        ui.toast(t('stockIn.recorded'));
         document.getElementById('stockin-form').reset();
         document.getElementById('lines-tbody').innerHTML = '';
         addLineRow();
@@ -167,17 +175,17 @@
     async function loadHistory() {
       const res = await api.get('/stock-ins?pageSize=20');
       const tbody = document.getElementById('history-tbody');
-      tbody.innerHTML = res.data.map(t => `
+      tbody.innerHTML = res.data.map(txn => `
         <tr>
-          <td>#${t.id}</td>
-          <td>${ui.dateTime(t.transactionDate)}</td>
-          <td><strong>${ui.esc(t.supplierName)}</strong></td>
-          <td>${ui.esc(t.referenceNumber || '—')}</td>
-          <td>${ui.esc(t.recordedByName)}</td>
-          <td>${t.items.map(i => `<span class="badge badge-muted" style="margin-right:4px;">${ui.esc(i.productSKU)}: ${i.quantity}</span>`).join('')}</td>
-          <td><strong>${ui.money(t.totalCost)}</strong></td>
+          <td>#${ui.number(txn.id)}</td>
+          <td>${ui.dateTime(txn.transactionDate)}</td>
+          <td><strong>${ui.esc(txn.supplierName)}</strong></td>
+          <td>${ui.esc(txn.referenceNumber || t('common.notAvailable'))}</td>
+          <td>${ui.esc(txn.recordedByName)}</td>
+          <td>${txn.items.map(i => `<span class="badge badge-muted" style="margin-inline-end:4px;">${ui.esc(i.productSKU)}: ${ui.number(i.quantity)}</span>`).join('')}</td>
+          <td><strong>${ui.money(txn.totalCost)}</strong></td>
         </tr>
-      `).join('') || `<tr><td colspan="7" class="empty-state">No deliveries yet.</td></tr>`;
+      `).join('') || `<tr><td colspan="7" class="empty-state">${t('stockIn.noDeliveries')}</td></tr>`;
     }
   </script>
 </body>
