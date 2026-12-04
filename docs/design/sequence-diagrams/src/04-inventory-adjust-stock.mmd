@@ -5,13 +5,13 @@ sequenceDiagram
     autonumber
     actor M as Stock Manager
     participant F as Frontend
-    participant A as Inventory API
-    participant S as InventoryService
-    participant D as SQL Server
+    participant A as Batches API
+    participant S as BatchService
+    participant D as Database
     M->>F: Select batch, quantity change, reason
-    F->>A: POST /api/stock-adjustments (JWT)
+    F->>A: POST /api/batches/{id}/adjust (JWT)
     A->>A: Authorize role = Stock Manager
-    A->>S: AdjustStock(dto, userId)
+    A->>S: AdjustAsync(batchId, dto, userId)
     S->>D: BEGIN TRANSACTION, load batch
     D-->>S: Batch (QuantityRemaining)
     alt Reason missing or stock would go below 0

@@ -1,5 +1,7 @@
 # Initial Data Model
 
+> **Implementation note:** This document records the original design. The source of truth for the current model is the EF Core entity and configuration code under `src/PharmaPro.Core/Entities` and `src/PharmaPro.Infrastructure/Data/Configurations`.
+
 ## 1. Core Entities
 
 | # | Entity | Purpose |
@@ -199,7 +201,7 @@ WHERE Barcode IS NOT NULL;
 
 ### 4.3 Allowed Values
 
-- `StockMovement.MovementType`: `StockIn`, `Sale`, `Adjustment`, `Void`.
+- `StockMovement.MovementType`: `StockIn`, `Sale`, `Adjustment`, `VoidReturn`.
 - `Sale.Status`: `Completed`, `Voided`.
 
 ### 4.4 Business and Data Integrity Rules

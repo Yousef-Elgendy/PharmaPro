@@ -17,7 +17,7 @@
 | NFR-13 | Usability | Consistent navigation and visual design across all pages; medicine images shown in lists and POS. |
 | NFR-14 | Maintainability | Layered architecture (Controllers, Services, Repositories) with DTOs. |
 | NFR-15 | Maintainability | Unit tests for all business rules marked [T]; target at least 70% coverage of the service layer. |
-| NFR-16 | Portability | Runs locally with SQL Server (LocalDB/Docker) using documented setup steps. |
+| NFR-16 | Portability | Runs locally with SQLite by default, or SQL Server (LocalDB/Docker) using documented setup steps. |
 | NFR-17 | Auditability | Stock movements and sales record who performed the action and when (UTC timestamps). |
 | NFR-18 | Compatibility | Supports the latest versions of Chrome, Edge, and Firefox. |
 | NFR-19 | Documentation | API documented with Swagger/OpenAPI; README with setup and run instructions. |

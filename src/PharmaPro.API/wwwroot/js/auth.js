@@ -88,7 +88,7 @@ export function renderShell(pageTitle, activeHref) {
       <div class="sidebar-brand">
         <div class="brand-icon">Rx</div>
         <div>
-          <div class="brand-title">PharmaCare</div>
+          <div class="brand-title">PharmaPro</div>
           <div class="brand-sub">Sales &amp; Inventory</div>
         </div>
       </div>

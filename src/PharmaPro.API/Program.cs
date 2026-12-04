@@ -20,7 +20,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 {
     if (dbProvider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
         options.UseSqlite(
-            builder.Configuration.GetConnectionString("SqliteConnection") ?? "Data Source=pharmacy.db",
+            builder.Configuration.GetConnectionString("SqliteConnection") ?? "Data Source=pharmapro.db",
             b => b.MigrationsAssembly("PharmaPro.Infrastructure"));
     else
         options.UseSqlServer(
@@ -31,7 +31,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // ─── JWT Settings (single resolved instance used by BOTH validator and AuthService) ──
 // Resolution order:
 //   1. dotnet user-secrets   → "JwtSettings:SecretKey"
-//   2. Environment variable  → PHARMAPRO_JWT__SECRETKEY (double underscore)
+//   2. Environment variable  → JwtSettings__SecretKey (double underscore)
 //   3. appsettings.json      → placeholder (triggers dev fallback below)
 //
 // Set in development:
@@ -40,7 +40,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //   dotnet user-secrets set "JwtSettings:SecretKey" "YourLongSecretAtLeast32Chars!"
 //
 // Set in production:
-//   export PHARMAPRO_JWT__SECRETKEY="YourLongSecretAtLeast32Chars!"
+//   export JwtSettings__SecretKey="YourLongSecretAtLeast32Chars!"
 var jwtConfig = builder.Configuration.GetSection("JwtSettings");
 var jwtSettings = jwtConfig.Get<JwtSettings>() ?? new JwtSettings();
 
@@ -48,7 +48,7 @@ if (string.IsNullOrWhiteSpace(jwtSettings.SecretKey) || jwtSettings.SecretKey.St
 {
     jwtSettings.SecretKey = "DevOnly_LocalTestingKey_MustBeAtLeast32Chars!";
     Console.WriteLine("[WARNING] JwtSettings:SecretKey is using a dev fallback. " +
-                      "Set it via User Secrets or the PHARMAPRO_JWT__SECRETKEY env var.");
+                      "Set it via User Secrets or the JwtSettings__SecretKey env var.");
 }
 
 // Register as a singleton so IOptions<JwtSettings> works in AuthService
@@ -103,9 +103,9 @@ builder.Services.AddSwaggerGen(c =>
 {
     c.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title       = "Pharmacy Management System API",
+        Title       = "PharmaPro API",
         Version     = "v1",
-        Description = "DEPI Graduation Project — Pharmacy Sales & Inventory"
+        Description = "DEPI Graduation Project — PharmaPro Sales & Inventory"
     });
 
     // Define Bearer scheme once — Swagger UI shows the Authorize button
@@ -147,7 +147,7 @@ app.UseMiddleware<GlobalExceptionMiddleware>();
 app.UseSwagger();
 app.UseSwaggerUI(c =>
 {
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "Pharmacy API v1");
+    c.SwaggerEndpoint("/swagger/v1/swagger.json", "PharmaPro API v1");
     c.RoutePrefix = "swagger";
     c.DisplayRequestDuration();
 });

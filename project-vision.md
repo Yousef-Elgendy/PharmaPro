@@ -44,7 +44,7 @@ Small and medium pharmacies often track stock on paper or in spreadsheets. This 
 ## 7. Technology Stack
 - Frontend: HTML5, CSS3, JavaScript (fetch/AJAX)
 - Backend: C# with ASP.NET Core Web API
-- Database: Microsoft SQL Server (relational, normalized)
+- Database: SQLite by default for zero-config local development, with Microsoft SQL Server supported for relational deployments
 - Testing: xUnit
 - Workflow: GitHub, `main` / `develop` branches, Pull Requests
 

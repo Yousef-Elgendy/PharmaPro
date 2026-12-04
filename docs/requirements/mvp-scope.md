@@ -14,11 +14,11 @@ The MVP must deliver the complete core workflow: **Supplier -> Stock-in (batch) 
 | Dashboard | Product counts, total sales, low-stock alerts |
 | Quality | xUnit tests for core business rules, Swagger docs, seed data |
 
-## Should Have (include if time allows)
-Near-expiry alerts on dashboard, sales history, pagination, password reset, role-adaptive dashboard.
+## Should Have (implemented where noted)
+Near-expiry alerts on dashboard (implemented), sales history (implemented), pagination (implemented), password reset (admin reset implemented), role-adaptive dashboard (partially implemented).
 
 ## Could Have / Deferred
-Void sale, best-selling products chart, supplier stock-in history view, export to PDF/Excel, barcode scanner hardware integration, Arabic/English language switch.
+Void sale (implemented), best-selling products chart (implemented), supplier stock-in history view, export to PDF/Excel, barcode scanner hardware integration, Arabic/English language switch.
 
 ## Out of Scope
 Online ordering, customers module, payment gateway, multi-branch, prescriptions, insurance, purchase orders to suppliers.

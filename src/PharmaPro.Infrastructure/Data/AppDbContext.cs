@@ -6,7 +6,7 @@ using System.Reflection;
 namespace PharmaPro.Infrastructure.Data;
 
 /// <summary>
-/// Central EF Core DbContext for the Pharmacy Management System.
+/// Central EF Core DbContext for PharmaPro.
 ///
 /// Design notes:
 /// - All entity configurations live in separate IEntityTypeConfiguration classes

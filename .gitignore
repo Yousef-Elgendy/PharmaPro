@@ -4,7 +4,8 @@ obj/
 *.user
 *.suo
 .vs/
-.vscode/settings.json
+.idea/
+.vscode/
 
 ## NuGet
 *.nupkg
@@ -17,6 +18,12 @@ packages/
 *.db
 *.db-shm
 *.db-wal
+*.db-journal
+
+## Test and coverage output
+TestResults/
+coverage.*
+*.trx
 
 ## Logs
 *.log

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POS Terminal — PharmaCare</title>
+  <title>POS Terminal — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -234,7 +234,7 @@
     function showReceipt(sale) {
       document.getElementById('print-receipt').innerHTML = `
         <div style="text-align:center;margin-bottom:16px;">
-          <h2 style="font-size:18px;font-weight:700;">PharmaCare Pharmacy</h2>
+          <h2 style="font-size:18px;font-weight:700;">PharmaPro Pharmacy</h2>
           <div style="font-size:12px;color:var(--text-muted);">${ui.esc(sale.saleNumber)} • ${ui.dateTime(sale.saleDate)}</div>
           <div style="font-size:12px;color:var(--text-muted);">Cashier: ${ui.esc(sale.cashierName)} • ${ui.esc(sale.paymentMethod)}</div>
         </div>
