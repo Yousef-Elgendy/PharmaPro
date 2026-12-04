@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movement Log — PharmaCare</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="prod-filter" class="select"><option value="">All Products</option></select>
+            <select id="type-filter" class="select">
+              <option value="">All Movement Types</option>
+              <option value="StockIn">StockIn</option>
+              <option value="Sale">Sale</option>
+              <option value="Adjustment">Adjustment</option>
+              <option value="VoidReturn">VoidReturn</option>
+            </select>
+            <input id="from-date" class="input" type="date" />
+            <input id="to-date" class="input" type="date" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Type</th>
+                  <th>Medicine</th>
+                  <th>Batch #</th>
+                  <th>Delta</th>
+                  <th>After</th>
+                  <th>Reference / Reason</th>
+                  <th>User</th>
+                </tr>
+              </thead>
+              <tbody id="mov-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination">
+            <span id="page-info"></span>
+            <div class="toolbar-group">
+              <button id="prev-btn" class="btn btn-secondary btn-sm">Previous</button>
+              <button id="next-btn" class="btn btn-secondary btn-sm">Next</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api } from '/js/api.js';
+    import { auth, renderShell } from '/js/auth.js';
+    import { ui } from '/js/ui.js';
+
+    const user = auth.requireAuth(['Admin', 'StockManager']);
+    let page = 1, totalPages = 1;
+
+    if (user) {
+      renderShell('Stock Movement Audit Log', '/movements.html');
+      init();
+    }
+
+    async function init() {
+      const pRes = await api.get('/products?pageSize=100');
+      document.getElementById('prod-filter').innerHTML = '<option value="">All Products</option>' +
+        pRes.data.map(p => `<option value="${p.id}">${ui.esc(p.name)}</option>`).join('');
+      loadMovements();
+    }
+
+    async function loadMovements() {
+      const q = new URLSearchParams({ page, pageSize: 20 });
+      const pid = document.getElementById('prod-filter').value;
+      const type = document.getElementById('type-filter').value;
+      const from = document.getElementById('from-date').value;
+      const to = document.getElementById('to-date').value;
+      if (pid) q.set('productId', pid);
+      if (type) q.set('movementType', type);
+      if (from) q.set('from', from);
+      if (to) q.set('to', `${to}T23:59:59`);
+
+      const res = await api.get(`/stock-movements?${q}`);
+      totalPages = res.pagination?.totalPages || 1;
+      const tbody = document.getElementById('mov-tbody');
+      tbody.innerHTML = res.data.map(m => `
+        <tr>
+          <td>${ui.dateTime(m.movedAt)}</td>
+          <td>${ui.movementBadge(m.movementType)}</td>
+          <td><strong>${ui.esc(m.productName)}</strong><br><span style="font-size:11px;color:var(--text-muted);">${ui.esc(m.productSKU)}</span></td>
+          <td>${ui.esc(m.batchNumber)}</td>
+          <td style="font-weight:700;color:${m.quantityChange >= 0 ? 'var(--success)' : 'var(--danger)'};">
+            ${m.quantityChange > 0 ? `+${m.quantityChange}` : m.quantityChange}
+          </td>
+          <td>${m.quantityAfter}</td>
+          <td>${ui.esc(m.reference || '—')}</td>
+          <td>${ui.esc(m.userName)}</td>
+        </tr>
+      `).join('') || `<tr><td colspan="8" class="empty-state">No stock movements match filters.</td></tr>`;
+
+      document.getElementById('page-info').textContent = `Page ${page} of ${totalPages}`;
+      document.getElementById('prev-btn').disabled = page <= 1;
+      document.getElementById('next-btn').disabled = page >= totalPages;
+    }
+
+    ['prod-filter', 'type-filter', 'from-date', 'to-date'].forEach(id =>
+      document.getElementById(id).addEventListener('change', () => { page = 1; loadMovements(); }));
+    document.getElementById('prev-btn').addEventListener('click', () => { if (page > 1) { page--; loadMovements(); } });
+    document.getElementById('next-btn').addEventListener('click', () => { if (page < totalPages) { page++; loadMovements(); } });
+  </script>
+</body>
+</html>

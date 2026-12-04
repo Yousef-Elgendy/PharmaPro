@@ -1,0 +1,27 @@
+## .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/settings.json
+
+## NuGet
+*.nupkg
+packages/
+.nuget/
+
+## Secrets - NEVER commit these
+**/appsettings.Development.json
+**/secrets.json
+*.db
+*.db-shm
+*.db-wal
+
+## Logs
+*.log
+logs/
+
+## OS
+.DS_Store
+Thumbs.db

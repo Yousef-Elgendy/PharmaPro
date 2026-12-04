@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Terminal — PharmaCare</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="pos-layout">
+          <!-- Left: Search & Clickable Medicine Cards -->
+          <div>
+            <div class="toolbar">
+              <div class="toolbar-group" style="flex:1;">
+                <input id="pos-search" class="input" type="search" placeholder="Scan barcode (press Enter) or search medicine name / SKU..." style="flex:1;min-width:260px;" autofocus />
+              </div>
+            </div>
+            <div id="pos-grid" class="product-grid"></div>
+          </div>
+
+          <!-- Right: Sticky Cart -->
+          <div class="card pos-cart">
+            <div class="card-header">
+              <div class="card-title">Current Sale Cart</div>
+              <button id="clear-cart" class="btn btn-ghost btn-sm">Clear</button>
+            </div>
+            <div class="card-body">
+              <div id="cart-items" class="cart-items">
+                <div class="empty-state" style="padding:24px;">Click a medicine or scan a barcode to add items.</div>
+              </div>
+
+              <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label class="form-label">Payment Method</label>
+                    <select id="payment-method" class="select">
+                      <option value="Cash">Cash</option>
+                      <option value="Card">Card</option>
+                      <option value="Insurance">Insurance</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Discount (EGP)</label>
+                    <input id="discount" class="input" type="number" min="0" step="0.01" value="0" />
+                  </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:8px 0 14px;">
+                  <span>Total</span>
+                  <span id="cart-total" style="color:var(--primary-text);">0.00 EGP</span>
+                </div>
+                <button id="checkout-btn" class="btn btn-primary" style="width:100%;padding:11px;font-size:14px;" disabled>
+                  Confirm &amp; Complete Sale
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Printable Receipt Modal -->
+  <div id="receipt-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-weight:700;">Sale Receipt</h3>
+        <button class="btn btn-ghost btn-sm" id="close-receipt">✕</button>
+      </div>
+      <div id="print-receipt" class="modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="done-receipt">Close</button>
+        <button class="btn btn-primary" onclick="window.print()">Print Receipt</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api } from '/js/api.js';
+    import { auth, renderShell } from '/js/auth.js';
+    import { ui } from '/js/ui.js';
+
+    const user = auth.requireAuth(['Admin', 'SalesClerk']);
+    let catalog = [];
+    const cart = new Map(); // productId -> { product, qty }
+
+    if (user) {
+      renderShell('POS Terminal', '/pos.html');
+      loadCatalog('');
+    }
+
+    async function loadCatalog(q) {
+      try {
+        const res = await api.get(`/products/search?q=${encodeURIComponent(q)}`);
+        catalog = res.data;
+        renderCatalog();
+      } catch (err) { ui.toast(err.message, 'error'); }
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('pos-grid');
+      if (!catalog.length) {
+        grid.innerHTML = `<div class="card empty-state" style="grid-column:1/-1;">No matching active medicines.</div>`;
+        return;
+      }
+      const fallback = ui.medicineFallbackSvg();
+      grid.innerHTML = catalog.map(p => `
+        <div class="product-card" style="cursor:${p.availableStock > 0 ? 'pointer' : 'not-allowed'};opacity:${p.availableStock > 0 ? 1 : 0.6};"
+             onclick="${p.availableStock > 0 ? `window.addToCart(${p.id})` : ''}">
+          <div class="product-img-wrap" style="height:120px;">
+            <img src="${ui.esc(p.imageUrl || fallback)}" alt="${ui.esc(p.name)}" onerror="this.src='${fallback}'" />
+          </div>
+          <div class="product-body">
+            <div class="product-name">${ui.esc(p.name)}</div>
+            <div class="product-meta">${ui.esc(p.sku)}</div>
+            ${ui.stockBadge(p.stockStatus, p.availableStock)}
+          </div>
+          <div class="product-footer">
+            <span class="price-tag">${ui.money(p.price)}</span>
+            <span class="badge badge-teal">+ Add</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.addToCart = (productId) => {
+      const p = catalog.find(x => x.id === productId);
+      if (!p || p.availableStock <= 0) return;
+      const existing = cart.get(productId);
+      const nextQty = (existing?.qty || 0) + 1;
+      if (nextQty > p.availableStock) {
+        ui.toast(`Only ${p.availableStock} non-expired units available for ${p.name}.`, 'error');
+        return;
+      }
+      cart.set(productId, { product: p, qty: nextQty });
+      renderCart();
+    };
+
+    window.stepCart = (productId, delta) => {
+      const entry = cart.get(productId);
+      if (!entry) return;
+      const nextQty = entry.qty + delta;
+      if (nextQty <= 0) cart.delete(productId);
+      else if (nextQty > entry.product.availableStock) {
+        ui.toast(`Max available stock is ${entry.product.availableStock}.`, 'error');
+        return;
+      } else entry.qty = nextQty;
+      renderCart();
+    };
+
+    function renderCart() {
+      const list = document.getElementById('cart-items');
+      const btn = document.getElementById('checkout-btn');
+      if (cart.size === 0) {
+        list.innerHTML = `<div class="empty-state" style="padding:24px;">Click a medicine or scan a barcode to add items.</div>`;
+        document.getElementById('cart-total').textContent = '0.00 EGP';
+        btn.disabled = true;
+        return;
+      }
+
+      let gross = 0;
+      list.innerHTML = Array.from(cart.values()).map(({ product, qty }) => {
+        const sub = product.price * qty;
+        gross += sub;
+        return `
+          <div class="cart-item">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ui.esc(product.name)}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${ui.money(product.price)} × ${qty} = <strong>${ui.money(sub)}</strong></div>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" onclick="window.stepCart(${product.id}, -1)">−</button>
+              <span>${qty}</span>
+              <button type="button" onclick="window.stepCart(${product.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const discount = Math.max(0, Number(document.getElementById('discount').value) || 0);
+      document.getElementById('cart-total').textContent = ui.money(Math.max(0, gross - discount));
+      btn.disabled = false;
+    }
+
+    document.getElementById('discount').addEventListener('input', renderCart);
+    document.getElementById('clear-cart').addEventListener('click', () => { cart.clear(); renderCart(); });
+
+    const searchInput = document.getElementById('pos-search');
+    searchInput.addEventListener('input', () => loadCatalog(searchInput.value.trim()));
+    searchInput.addEventListener('keydown', async (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const code = searchInput.value.trim();
+        if (!code) return;
+        try {
+          const res = await api.get(`/products/barcode/${encodeURIComponent(code)}`);
+          const p = res.data;
+          if (!catalog.some(x => x.id === p.id)) catalog.unshift(p);
+          window.addToCart(p.id);
+          searchInput.value = '';
+          loadCatalog('');
+        } catch { /* fallback to regular search */ }
+      }
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('checkout-btn');
+      btn.disabled = true;
+      btn.textContent = 'Processing...';
+      try {
+        const res = await api.post('/sales', {
+          paymentMethod: document.getElementById('payment-method').value,
+          discountAmount: Number(document.getElementById('discount').value) || 0,
+          items: Array.from(cart.values()).map(({ product, qty }) => ({ productId: product.id, quantity: qty }))
+        });
+        ui.toast('Sale completed!');
+        cart.clear();
+        document.getElementById('discount').value = 0;
+        renderCart();
+        loadCatalog(searchInput.value.trim());
+        showReceipt(res.data);
+      } catch (err) {
+        ui.toast(err.message, 'error');
+      } finally {
+        btn.disabled = cart.size === 0;
+        btn.textContent = 'Confirm & Complete Sale';
+      }
+    });
+
+    function showReceipt(sale) {
+      document.getElementById('print-receipt').innerHTML = `
+        <div style="text-align:center;margin-bottom:16px;">
+          <h2 style="font-size:18px;font-weight:700;">PharmaCare Pharmacy</h2>
+          <div style="font-size:12px;color:var(--text-muted);">${ui.esc(sale.saleNumber)} • ${ui.dateTime(sale.saleDate)}</div>
+          <div style="font-size:12px;color:var(--text-muted);">Cashier: ${ui.esc(sale.cashierName)} • ${ui.esc(sale.paymentMethod)}</div>
+        </div>
+        <table style="margin-bottom:14px;">
+          <thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Subtotal</th></tr></thead>
+          <tbody>
+            ${sale.items.map(i => `
+              <tr>
+                <td>
+                  <strong>${ui.esc(i.productName)}</strong>
+                  <div style="font-size:11px;color:var(--text-muted);">
+                    FEFO: ${i.batches.map(b => `${ui.esc(b.batchNumber)} (${b.quantityTaken})`).join(', ')}
+                  </div>
+                </td>
+                <td>${i.quantity}</td>
+                <td>${ui.money(i.unitPrice)}</td>
+                <td>${ui.money(i.subTotal)}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+        <div style="text-align:right;font-size:16px;font-weight:700;">
+          ${sale.discountAmount > 0 ? `<div style="font-size:13px;font-weight:500;">Discount: -${ui.money(sale.discountAmount)}</div>` : ''}
+          Total Paid: ${ui.money(sale.totalAmount)}
+        </div>
+      `;
+      ui.openModal('receipt-modal');
+    }
+
+    document.getElementById('close-receipt').addEventListener('click', () => ui.closeModal('receipt-modal'));
+    document.getElementById('done-receipt').addEventListener('click', () => ui.closeModal('receipt-modal'));
+  </script>
+</body>
+</html>

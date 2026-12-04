@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock-In Deliveries — PharmaCare</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="card" style="margin-bottom:24px;">
+          <div class="card-header">
+            <div class="card-title">Record New Stock-In Delivery</div>
+            <button id="add-line-btn" type="button" class="btn btn-secondary btn-sm">+ Add Batch Row</button>
+          </div>
+          <form id="stockin-form" class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Supplier *</label>
+                <select id="si-supplier" class="select" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Reference / PO Number</label>
+                <input id="si-ref" class="input" placeholder="e.g., PO-2026-105" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Notes</label>
+              <input id="si-notes" class="input" placeholder="Optional delivery notes" />
+            </div>
+
+            <div class="table-wrap" style="margin:12px 0;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Medicine *</th>
+                    <th>Batch # *</th>
+                    <th>Expiry Date *</th>
+                    <th>Qty *</th>
+                    <th>Unit Cost (EGP) *</th>
+                    <th>Line Total</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="lines-tbody"></tbody>
+              </table>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+              <div style="font-size:16px;font-weight:700;">Total Delivery Cost: <span id="si-total" style="color:var(--primary-text);">0.00 EGP</span></div>
+              <button type="submit" class="btn btn-primary">Confirm Stock-In</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Past Stock-In Deliveries</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date</th>
+                  <th>Supplier</th>
+                  <th>Reference</th>
+                  <th>Recorded By</th>
+                  <th>Batches</th>
+                  <th>Total Cost</th>
+                </tr>
+              </thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { api } from '/js/api.js';
+    import { auth, renderShell } from '/js/auth.js';
+    import { ui } from '/js/ui.js';
+
+    const user = auth.requireAuth(['Admin', 'StockManager']);
+    let products = [];
+
+    if (user) {
+      renderShell('Stock-In Deliveries', '/stock-in.html');
+      init();
+    }
+
+    async function init() {
+      const [sRes, pRes] = await Promise.all([
+        api.get('/suppliers?pageSize=100'),
+        api.get('/products?pageSize=100')
+      ]);
+      products = pRes.data;
+      document.getElementById('si-supplier').innerHTML =
+        sRes.data.map(s => `<option value="${s.id}">${ui.esc(s.name)}</option>`).join('');
+      addLineRow();
+      loadHistory();
+    }
+
+    function addLineRow() {
+      const tr = document.createElement('tr');
+      const prodOpts = products.map(p => `<option value="${p.id}">${ui.esc(p.name)} (${ui.esc(p.sku)})</option>`).join('');
+      tr.innerHTML = `
+        <td><select class="select line-prod" required>${prodOpts}</select></td>
+        <td><input class="input line-batch" placeholder="B-001" required style="width:110px;" /></td>
+        <td><input class="input line-expiry" type="date" required /></td>
+        <td><input class="input line-qty" type="number" min="1" value="10" required style="width:80px;" /></td>
+        <td><input class="input line-cost" type="number" min="0.01" step="0.01" value="10.00" required style="width:100px;" /></td>
+        <td class="line-sub" style="font-weight:600;">100.00 EGP</td>
+        <td><button type="button" class="btn btn-ghost btn-sm remove-row">✕</button></td>
+      `;
+      tr.querySelector('.remove-row').addEventListener('click', () => {
+        if (document.querySelectorAll('#lines-tbody tr').length > 1) { tr.remove(); recalc(); }
+      });
+      tr.querySelectorAll('.line-qty, .line-cost').forEach(el => el.addEventListener('input', recalc));
+      document.getElementById('lines-tbody').appendChild(tr);
+      recalc();
+    }
+
+    function recalc() {
+      let total = 0;
+      document.querySelectorAll('#lines-tbody tr').forEach(tr => {
+        const qty = Number(tr.querySelector('.line-qty').value) || 0;
+        const cost = Number(tr.querySelector('.line-cost').value) || 0;
+        const sub = qty * cost;
+        total += sub;
+        tr.querySelector('.line-sub').textContent = ui.money(sub);
+      });
+      document.getElementById('si-total').textContent = ui.money(total);
+    }
+
+    document.getElementById('add-line-btn').addEventListener('click', addLineRow);
+
+    document.getElementById('stockin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = Array.from(document.querySelectorAll('#lines-tbody tr')).map(tr => ({
+        productId: Number(tr.querySelector('.line-prod').value),
+        batchNumber: tr.querySelector('.line-batch').value.trim(),
+        expiryDate: new Date(tr.querySelector('.line-expiry').value).toISOString(),
+        quantity: Number(tr.querySelector('.line-qty').value),
+        unitCost: Number(tr.querySelector('.line-cost').value)
+      }));
+
+      try {
+        await api.post('/stock-ins', {
+          supplierId: Number(document.getElementById('si-supplier').value),
+          referenceNumber: document.getElementById('si-ref').value.trim() || null,
+          notes: document.getElementById('si-notes').value.trim() || null,
+          items
+        });
+        ui.toast('Stock-in delivery recorded!');
+        document.getElementById('stockin-form').reset();
+        document.getElementById('lines-tbody').innerHTML = '';
+        addLineRow();
+        loadHistory();
+      } catch (err) { ui.toast(err.message, 'error'); }
+    });
+
+    async function loadHistory() {
+      const res = await api.get('/stock-ins?pageSize=20');
+      const tbody = document.getElementById('history-tbody');
+      tbody.innerHTML = res.data.map(t => `
+        <tr>
+          <td>#${t.id}</td>
+          <td>${ui.dateTime(t.transactionDate)}</td>
+          <td><strong>${ui.esc(t.supplierName)}</strong></td>
+          <td>${ui.esc(t.referenceNumber || '—')}</td>
+          <td>${ui.esc(t.recordedByName)}</td>
+          <td>${t.items.map(i => `<span class="badge badge-muted" style="margin-right:4px;">${ui.esc(i.productSKU)}: ${i.quantity}</span>`).join('')}</td>
+          <td><strong>${ui.money(t.totalCost)}</strong></td>
+        </tr>
+      `).join('') || `<tr><td colspan="7" class="empty-state">No deliveries yet.</td></tr>`;
+    }
+  </script>
+</body>
+</html>
