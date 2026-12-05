@@ -26,7 +26,7 @@
 - Append-only: rows are never updated or deleted.
 - One row per batch affected, with signed `QuantityChange` (+ for stock-in/void, - for sale/write-off).
 - Each row stores type, user, UTC timestamp, reference to the source record (`ReferenceType` + `ReferenceId`), and a reason (mandatory for adjustments).
-- Invariant: for each batch, `QuantityReceived + SUM(QuantityChange of movements) = QuantityRemaining`.
+- Invariant: for each batch, `SUM(QuantityChange of movements) = QuantityRemaining`, where the sum includes the initial positive `StockIn` movement. `QuantityReceived` is immutable and is not added again.
 
 ### Transactions
 - Stock-in (StockIn + Batches + Movements) and Sale confirmation (Sale + SaleItems + SaleItemBatches + Batch updates + Movements) must each run in one database transaction.

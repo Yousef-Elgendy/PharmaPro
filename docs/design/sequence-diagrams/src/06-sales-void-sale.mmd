@@ -7,7 +7,7 @@ sequenceDiagram
     participant F as Frontend
     participant A as Sales API
     participant S as SalesService
-    participant D as SQL Server
+    participant D as Database
     AD->>F: Select sale + enter void reason
     F->>A: POST /api/sales/{id}/void (JWT)
     A->>A: Authorize role = Administrator

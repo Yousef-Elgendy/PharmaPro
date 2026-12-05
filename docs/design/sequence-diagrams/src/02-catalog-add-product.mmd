@@ -7,7 +7,7 @@ sequenceDiagram
     participant F as Frontend
     participant A as Products API
     participant S as ProductService
-    participant D as SQL Server
+    participant D as Database
     AD->>F: Fill product form (name, category, SKU, price, image URL)
     F->>F: Validate required fields and price > 0
     F->>A: POST /api/products (JWT)

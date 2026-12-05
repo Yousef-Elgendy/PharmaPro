@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — PharmaPro</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="sidebar" class="sidebar"></aside>
+    <div class="main-area">
+      <header id="topbar" class="topbar"></header>
+      <main class="page-content">
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <select id="trend-days" class="select">
+              <option value="7">Sales Trend: Last 7 Days</option>
+              <option value="30">Sales Trend: Last 30 Days</option>
+            </select>
+            <select id="expiry-days" class="select">
+              <option value="15">Expiry Window: 15 Days</option>
+              <option value="30" selected>Expiry Window: 30 Days</option>
+              <option value="60">Expiry Window: 60 Days</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <a href="/pos.html" class="btn btn-primary btn-sm" id="qa-pos" style="display:none;">Open POS Terminal</a>
+            <a href="/stock-in.html" class="btn btn-secondary btn-sm" id="qa-stockin" style="display:none;">Record Stock-In</a>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Active Medicines</div>
+              <div id="kpi-products" class="kpi-value">—</div>
+              <div id="kpi-units" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
+            </div>
+            <div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary-text);">Rx</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Low-Stock Alerts</div>
+              <div id="kpi-low" class="kpi-value" style="color:var(--warning);">—</div>
+              <div style="font-size:11px;color:var(--text-muted);margin-top:4px;">At or below reorder level</div>
+            </div>
+            <div class="kpi-icon" style="background:var(--warning-soft);color:#92400e;">!</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Near-Expiry Batches</div>
+              <div id="kpi-expiry" class="kpi-value" style="color:var(--danger);">—</div>
+              <div id="kpi-expired-sub" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
+            </div>
+            <div class="kpi-icon" style="background:var(--danger-soft);color:#991b1b;">⏳</div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="kpi-label">Today's Sales</div>
+              <div id="kpi-today-sales" class="kpi-value">—</div>
+              <div id="kpi-total-sales" style="font-size:11px;color:var(--text-muted);margin-top:4px;">—</div>
+            </div>
+            <div class="kpi-icon" style="background:var(--info-soft);color:#075985;">💳</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;margin-bottom:20px;">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Daily Completed Sales Trend</div></div>
+            <div class="card-body" id="sales-chart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">Top-Selling Medicines</div></div>
+            <div class="card-body" id="top-products"></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Low-Stock Alerts</div>
+              <a href="/stock-in.html" class="btn btn-secondary btn-sm">Restock →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Medicine</th><th>Available</th><th>Reorder At</th></tr></thead>
+                <tbody id="low-stock-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Near-Expiry Batches</div>
+              <a href="/inventory.html?status=near_expiry" class="btn btn-secondary btn-sm">View Batches →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Medicine / Batch</th><th>Expiry</th><th>Remaining</th></tr></thead>
+                <tbody id="near-expiry-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>

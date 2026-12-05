@@ -7,7 +7,7 @@ sequenceDiagram
     participant F as Frontend (POS)
     participant A as Sales API
     participant S as SalesService
-    participant D as SQL Server
+    participant D as Database
     C->>F: Confirm cart
     F->>A: POST /api/sales (items, JWT)
     A->>S: CreateSale(dto, clerkId)

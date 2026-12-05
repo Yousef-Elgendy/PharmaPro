@@ -7,11 +7,11 @@ sequenceDiagram
     participant F as Frontend
     participant A as Dashboard API
     participant S as DashboardService
-    participant D as SQL Server
+    participant D as Database
     U->>F: Open dashboard
-    F->>A: GET /api/dashboard (JWT)
+    F->>A: GET /api/dashboard/summary (JWT)
     A->>A: Authorize and read role from token
-    A->>S: GetDashboard(role)
+    A->>S: GetSummaryAsync()
     S->>D: Count products, categories, suppliers
     S->>D: Sum completed sales (today, month, all time)
     S->>D: Products with stock <= reorder level

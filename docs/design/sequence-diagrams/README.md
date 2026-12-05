@@ -32,7 +32,7 @@ Sequence diagrams for the main workflows of the Pharmacy Sales & Inventory Manag
 - **Frontend**: HTML/CSS/JavaScript pages calling the API with `fetch`.
 - **API**: ASP.NET Core controller (authentication, role authorization, request mapping).
 - **Service**: business-rule layer (validation, FEFO, transactions).
-- **SQL Server**: relational database accessed through Entity Framework Core.
+- **Database**: SQLite by default, or SQL Server when configured, accessed through Entity Framework Core.
 - Solid arrows are requests, dashed arrows are responses, `alt` blocks show failure versus success paths, notes state the important rule or guarantee.
 - Diagram numbers (`autonumber`) are step numbers inside one diagram, not diagram IDs.
 
@@ -62,7 +62,7 @@ mmdc -i src/01-auth-login.mmd -o png/01-auth-login.png -b white -s 2
 
 ## Consistency with other design documents
 
-- Tables and columns match `design/initial-data-model.md` and the ERD (for example `Batch.QuantityRemaining`, `StockMovement` types, `Sale.VoidedAt`).
+- Tables and columns are documented in `design/initial-data-model.md`; the EF Core entities under `src/PharmaPro.Core/Entities` are the current source of truth.
 - Transactions in SD-03 to SD-06 match section 5 of the data model.
-- Roles and permissions match `requirements/user-roles.md`.
+- Roles and permissions are defined in `requirements/user-roles.md`; API authorization is enforced by the controllers.
 - The earlier chat versions of these diagrams were numbered 1 to 5 in a different order; the IDs above are the final numbering.

@@ -1,0 +1,34 @@
+## .NET build outputs
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+
+## NuGet
+*.nupkg
+packages/
+.nuget/
+
+## Secrets - NEVER commit these
+**/appsettings.Development.json
+**/secrets.json
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+## Test and coverage output
+TestResults/
+coverage.*
+*.trx
+
+## Logs
+*.log
+logs/
+
+## OS
+.DS_Store
+Thumbs.db
