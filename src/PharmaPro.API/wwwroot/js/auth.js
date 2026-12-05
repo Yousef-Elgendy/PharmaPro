@@ -1,3 +1,5 @@
+import { i18n, t } from '/js/i18n.js';
+
 export const auth = {
   saveSession(loginData) {
     localStorage.setItem('pharmacy_token', loginData.token);
@@ -42,19 +44,19 @@ export const auth = {
 };
 
 const NAV_ITEMS = [
-  { section: 'Overview' },
-  { href: '/dashboard.html', label: 'Dashboard', icon: 'layout', roles: ['Admin', 'SalesClerk', 'StockManager'] },
-  { section: 'Point of Sale', roles: ['Admin', 'SalesClerk'] },
-  { href: '/pos.html', label: 'POS Terminal', icon: 'cart', roles: ['Admin', 'SalesClerk'] },
-  { href: '/sales.html', label: 'Sales History', icon: 'receipt', roles: ['Admin', 'SalesClerk'] },
-  { section: 'Catalog & Stock' },
-  { href: '/products.html', label: 'Products & Categories', icon: 'pill', roles: ['Admin', 'SalesClerk', 'StockManager'] },
-  { href: '/inventory.html', label: 'Inventory & Batches', icon: 'boxes', roles: ['Admin', 'SalesClerk', 'StockManager'] },
-  { href: '/stock-in.html', label: 'Stock-In Deliveries', icon: 'truck', roles: ['Admin', 'StockManager'] },
-  { href: '/suppliers.html', label: 'Suppliers', icon: 'building', roles: ['Admin', 'StockManager'] },
-  { href: '/movements.html', label: 'Movement Log', icon: 'history', roles: ['Admin', 'StockManager'] },
-  { section: 'Administration', roles: ['Admin'] },
-  { href: '/users.html', label: 'User Management', icon: 'users', roles: ['Admin'] }
+  { sectionKey: 'nav.overview' },
+  { href: '/dashboard.html', labelKey: 'nav.dashboard', icon: 'layout', roles: ['Admin', 'SalesClerk', 'StockManager'] },
+  { sectionKey: 'nav.pointOfSale', roles: ['Admin', 'SalesClerk'] },
+  { href: '/pos.html', labelKey: 'nav.pos', icon: 'cart', roles: ['Admin', 'SalesClerk'] },
+  { href: '/sales.html', labelKey: 'nav.sales', icon: 'receipt', roles: ['Admin', 'SalesClerk'] },
+  { sectionKey: 'nav.catalogStock' },
+  { href: '/products.html', labelKey: 'nav.products', icon: 'pill', roles: ['Admin', 'SalesClerk', 'StockManager'] },
+  { href: '/inventory.html', labelKey: 'nav.inventory', icon: 'boxes', roles: ['Admin', 'SalesClerk', 'StockManager'] },
+  { href: '/stock-in.html', labelKey: 'nav.stockIn', icon: 'truck', roles: ['Admin', 'StockManager'] },
+  { href: '/suppliers.html', labelKey: 'nav.suppliers', icon: 'building', roles: ['Admin', 'StockManager'] },
+  { href: '/movements.html', labelKey: 'nav.movements', icon: 'history', roles: ['Admin', 'StockManager'] },
+  { sectionKey: 'nav.administration', roles: ['Admin'] },
+  { href: '/users.html', labelKey: 'nav.users', icon: 'users', roles: ['Admin'] }
 ];
 
 const ICONS = {
@@ -69,19 +71,27 @@ const ICONS = {
   users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
 };
 
-export function renderShell(pageTitle, activeHref) {
-  const user = auth.getUser();
-  if (!user) return;
+let shellState = null;
 
+export function renderShell(pageTitleKey, activeHref) {
+  shellState = { pageTitleKey, activeHref };
+  renderShellInternal();
+}
+
+function renderShellInternal() {
+  const user = auth.getUser();
+  if (!user || !shellState) return;
+
+  const { pageTitleKey, activeHref } = shellState;
   const sidebar = document.getElementById('sidebar');
   const topbar = document.getElementById('topbar');
 
   if (sidebar) {
     const navHtml = NAV_ITEMS.map(item => {
       if (item.roles && !item.roles.includes(user.role)) return '';
-      if (item.section) return `<div class="nav-section">${item.section}</div>`;
+      if (item.sectionKey) return `<div class="nav-section">${t(item.sectionKey)}</div>`;
       const active = activeHref === item.href ? 'active' : '';
-      return `<a class="nav-link ${active}" href="${item.href}">${ICONS[item.icon] || ''}<span>${item.label}</span></a>`;
+      return `<a class="nav-link ${active}" href="${item.href}">${ICONS[item.icon] || ''}<span>${t(item.labelKey)}</span></a>`;
     }).join('');
 
     sidebar.innerHTML = `
@@ -89,34 +99,52 @@ export function renderShell(pageTitle, activeHref) {
         <div class="brand-icon">Rx</div>
         <div>
           <div class="brand-title">PharmaPro</div>
-          <div class="brand-sub">Sales &amp; Inventory</div>
+          <div class="brand-sub">${t('nav.brandSub')}</div>
         </div>
       </div>
       <nav class="sidebar-nav">${navHtml}</nav>
       <div class="sidebar-footer">
-        <button id="logout-btn" class="btn btn-secondary" style="width:100%">Sign Out</button>
+        <button id="logout-btn" class="btn btn-secondary" style="width:100%">${t('nav.signOut')}</button>
       </div>
     `;
     document.getElementById('logout-btn')?.addEventListener('click', () => auth.logout());
   }
 
   if (topbar) {
-    const initials = user.fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const fullName = String(user.fullName || '');
+    const initials = fullName.split(' ').filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+    const isArabic = i18n.getLanguage() === 'ar';
+    const languageLabel = isArabic ? 'EN' : 'عربي';
+    const languageTitle = isArabic ? t('common.switchToEnglish') : t('common.switchToArabic');
+
     topbar.innerHTML = `
       <div class="topbar-left">
-        <button id="menu-toggle" class="menu-toggle" aria-label="Menu">☰</button>
-        <h1 class="topbar-title">${pageTitle}</h1>
+        <button id="menu-toggle" class="menu-toggle" aria-label="${t('common.menu')}">☰</button>
+        <h1 class="topbar-title">${t(pageTitleKey)}</h1>
       </div>
-      <div class="user-pill">
-        <div class="user-avatar">${initials}</div>
-        <div>
-          <div style="font-weight:600;font-size:12px;line-height:1.2">${user.fullName}</div>
-          <div style="font-size:11px;color:var(--primary-text);font-weight:600">${user.role}</div>
+      <div class="topbar-actions">
+        <button id="lang-toggle" class="btn btn-secondary btn-sm lang-toggle" type="button"
+                title="${languageTitle}" aria-label="${languageTitle}">${languageLabel}</button>
+        <div class="user-pill">
+          <div class="user-avatar">${initials}</div>
+          <div>
+            <div style="font-weight:600;font-size:12px;line-height:1.2">${fullName}</div>
+            <div style="font-size:11px;color:var(--primary-text);font-weight:600">${uiRoleLabel(user.role)}</div>
+          </div>
         </div>
       </div>
     `;
     document.getElementById('menu-toggle')?.addEventListener('click', () => {
       sidebar?.classList.toggle('open');
     });
+    document.getElementById('lang-toggle')?.addEventListener('click', () => i18n.toggleLanguage());
   }
 }
+
+function uiRoleLabel(role) {
+  return t(`role.${role}`);
+}
+
+document.addEventListener('languageChanged', () => {
+  if (shellState) renderShellInternal();
+});

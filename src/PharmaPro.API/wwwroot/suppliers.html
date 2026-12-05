@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Suppliers — PharmaPro</title>
+  <title data-i18n="page.suppliers.title">Suppliers — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -13,8 +13,8 @@
       <header id="topbar" class="topbar"></header>
       <main class="page-content">
         <div class="toolbar">
-          <input id="search" class="input" type="search" placeholder="Search supplier name, phone, email..." style="min-width:260px;" />
-          <button id="add-btn" class="btn btn-primary">+ Add Supplier</button>
+          <input id="search" class="input" type="search" data-i18n-placeholder="suppliers.searchPlaceholder" placeholder="Search supplier name, phone, email..." style="min-width:260px;" />
+          <button id="add-btn" class="btn btn-primary" data-i18n="suppliers.addSupplier">+ Add Supplier</button>
         </div>
 
         <div class="card">
@@ -22,13 +22,13 @@
             <table>
               <thead>
                 <tr>
-                  <th>Supplier</th>
-                  <th>Contact Person</th>
-                  <th>Phone</th>
-                  <th>Email</th>
-                  <th>Deliveries</th>
-                  <th>Status</th>
-                  <th>Actions</th>
+                  <th data-i18n="suppliers.supplier">Supplier</th>
+                  <th data-i18n="suppliers.contactPerson">Contact Person</th>
+                  <th data-i18n="suppliers.phone">Phone</th>
+                  <th data-i18n="suppliers.email">Email</th>
+                  <th data-i18n="suppliers.deliveries">Deliveries</th>
+                  <th data-i18n="suppliers.status">Status</th>
+                  <th data-i18n="suppliers.actions">Actions</th>
                 </tr>
               </thead>
               <tbody id="suppliers-tbody"></tbody>
@@ -42,38 +42,38 @@
   <div id="supplier-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 id="sup-title" style="font-weight:700;">Add Supplier</h3>
+        <h3 id="sup-title" style="font-weight:700;" data-i18n="suppliers.addSupplierTitle">Add Supplier</h3>
         <button class="btn btn-ghost btn-sm" data-close="supplier-modal">✕</button>
       </div>
       <form id="supplier-form">
         <div class="modal-body">
           <input type="hidden" id="s-id" />
           <div class="form-group">
-            <label class="form-label">Company Name *</label>
+            <label class="form-label" data-i18n="suppliers.companyName">Company Name *</label>
             <input id="s-name" class="input" required />
           </div>
           <div class="form-row">
             <div class="form-group">
-              <label class="form-label">Contact Person</label>
+              <label class="form-label" data-i18n="suppliers.contactPerson">Contact Person</label>
               <input id="s-contact" class="input" />
             </div>
             <div class="form-group">
-              <label class="form-label">Phone</label>
+              <label class="form-label" data-i18n="suppliers.phone">Phone</label>
               <input id="s-phone" class="input" />
             </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Email</label>
+            <label class="form-label" data-i18n="suppliers.email">Email</label>
             <input id="s-email" class="input" type="email" />
           </div>
           <div class="form-group">
-            <label class="form-label">Address</label>
+            <label class="form-label" data-i18n="suppliers.address">Address</label>
             <input id="s-address" class="input" />
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close="supplier-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Save Supplier</button>
+          <button type="button" class="btn btn-secondary" data-close="supplier-modal" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="suppliers.saveSupplier">Save Supplier</button>
         </div>
       </form>
     </div>
@@ -83,17 +83,24 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth(['Admin', 'StockManager']);
     let suppliers = [];
 
     if (user) {
-      renderShell('Suppliers Directory', '/suppliers.html');
+      renderShell('suppliers.pageTitle', '/suppliers.html');
       loadSuppliers();
     }
 
     document.querySelectorAll('[data-close]').forEach(b =>
       b.addEventListener('click', () => ui.closeModal(b.dataset.close)));
+
+    document.addEventListener('languageChanged', () => {
+      if (!user) return;
+      updateSupplierModalTitle();
+      loadSuppliers();
+    });
 
     async function loadSuppliers() {
       const search = document.getElementById('search').value.trim();
@@ -103,45 +110,53 @@
       tbody.innerHTML = suppliers.map(s => `
         <tr>
           <td><strong>${ui.esc(s.name)}</strong><br><span style="font-size:11px;color:var(--text-muted);">${ui.esc(s.address || '')}</span></td>
-          <td>${ui.esc(s.contactPerson || '—')}</td>
-          <td>${ui.esc(s.phone || '—')}</td>
-          <td>${ui.esc(s.email || '—')}</td>
-          <td><span class="badge badge-teal">${s.totalStockIns}</span></td>
-          <td>${s.isActive ? '<span class="badge badge-success">Active</span>' : '<span class="badge badge-muted">Inactive</span>'}</td>
+          <td>${ui.esc(s.contactPerson || t('common.notAvailable'))}</td>
+          <td>${ui.esc(s.phone || t('common.notAvailable'))}</td>
+          <td>${ui.esc(s.email || t('common.notAvailable'))}</td>
+          <td><span class="badge badge-teal">${ui.number(s.totalStockIns)}</span></td>
+          <td>${s.isActive
+            ? `<span class="badge badge-success">${t('common.active')}</span>`
+            : `<span class="badge badge-muted">${t('common.inactive')}</span>`}</td>
           <td>
-            <button class="btn btn-secondary btn-sm" onclick="window.editSupplier(${s.id})">Edit</button>
-            <button class="btn btn-ghost btn-sm" onclick="window.deactivateSupplier(${s.id})">Deactivate</button>
+            <button class="btn btn-secondary btn-sm" onclick="window.editSupplier(${s.id})">${t('common.edit')}</button>
+            <button class="btn btn-ghost btn-sm" onclick="window.deactivateSupplier(${s.id})">${t('common.deactivate')}</button>
           </td>
         </tr>
-      `).join('') || `<tr><td colspan="7" class="empty-state">No suppliers found.</td></tr>`;
+      `).join('') || `<tr><td colspan="7" class="empty-state">${t('suppliers.noSuppliers')}</td></tr>`;
     }
 
     document.getElementById('search').addEventListener('input', loadSuppliers);
     document.getElementById('add-btn').addEventListener('click', () => {
-      document.getElementById('sup-title').textContent = 'Add Supplier';
       document.getElementById('supplier-form').reset();
       document.getElementById('s-id').value = '';
+      updateSupplierModalTitle();
       ui.openModal('supplier-modal');
     });
+
+    function updateSupplierModalTitle() {
+      const isEdit = Boolean(document.getElementById('s-id').value);
+      document.getElementById('sup-title').textContent =
+        isEdit ? t('suppliers.editSupplierTitle') : t('suppliers.addSupplierTitle');
+    }
 
     window.editSupplier = (id) => {
       const s = suppliers.find(x => x.id === id);
       if (!s) return;
-      document.getElementById('sup-title').textContent = 'Edit Supplier';
       document.getElementById('s-id').value = s.id;
       document.getElementById('s-name').value = s.name;
       document.getElementById('s-contact').value = s.contactPerson || '';
       document.getElementById('s-phone').value = s.phone || '';
       document.getElementById('s-email').value = s.email || '';
       document.getElementById('s-address').value = s.address || '';
+      updateSupplierModalTitle();
       ui.openModal('supplier-modal');
     };
 
     window.deactivateSupplier = async (id) => {
-      if (!confirm('Deactivate this supplier?')) return;
+      if (!confirm(t('suppliers.deactivateConfirm'))) return;
       try {
         await api.patch(`/suppliers/${id}/deactivate`);
-        ui.toast('Supplier deactivated.');
+        ui.toast(t('suppliers.supplierDeactivated'));
         loadSuppliers();
       } catch (err) { ui.toast(err.message, 'error'); }
     };
@@ -159,7 +174,7 @@
       try {
         if (id) await api.put(`/suppliers/${id}`, body);
         else await api.post('/suppliers', body);
-        ui.toast(id ? 'Supplier updated.' : 'Supplier added.');
+        ui.toast(id ? t('suppliers.supplierUpdated') : t('suppliers.supplierAdded'));
         ui.closeModal('supplier-modal');
         loadSuppliers();
       } catch (err) { ui.toast(err.message, 'error'); }

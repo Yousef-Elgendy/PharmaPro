@@ -573,3 +573,91 @@ tbody tr:hover { background: #f8fafc; }
     padding: 20px;
   }
 }
+
+/* ─── Localization & RTL ────────────────────────────────────────────────── */
+.lang-toggle {
+  min-width: 58px;
+  font-weight: 700;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.login-lang-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 10;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.dir-icon {
+  display: inline-block;
+  transition: transform 0.15s ease;
+}
+.receipt-total { text-align: end; }
+
+html[lang="ar"] body {
+  font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+}
+
+[dir="rtl"] body { text-align: right; }
+[dir="rtl"] .sidebar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--border);
+}
+[dir="rtl"] .main-area {
+  margin-left: 0;
+  margin-right: var(--sidebar-w);
+}
+[dir="rtl"] .user-pill { padding: 5px 6px 5px 12px; }
+[dir="rtl"] th,
+[dir="rtl"] td { text-align: right; }
+[dir="rtl"] .input,
+[dir="rtl"] .select,
+[dir="rtl"] .textarea { text-align: right; }
+[dir="rtl"] .toast-container {
+  right: auto;
+  left: 20px;
+}
+[dir="rtl"] .login-page {
+  background: radial-gradient(circle at top left, #ccfbf1 0%, #f8fafc 45%);
+}
+[dir="rtl"] .login-lang-toggle {
+  right: auto;
+  left: 20px;
+}
+[dir="rtl"] .modal-footer { justify-content: flex-start; }
+[dir="rtl"] #void-open-btn {
+  margin-right: 0 !important;
+  margin-left: auto;
+}
+[dir="rtl"] .dir-icon { transform: scaleX(-1); }
+
+@media (max-width: 992px) {
+  [dir="rtl"] .sidebar { transform: translateX(100%); }
+  [dir="rtl"] .sidebar.open { transform: translateX(0); }
+  [dir="rtl"] .main-area { margin-right: 0; }
+}
+
+@media (max-width: 640px) {
+  .topbar { padding: 0 14px; }
+  .topbar-actions { gap: 6px; }
+  .user-pill > div:last-child { display: none; }
+  .user-pill { padding: 5px; }
+  [dir="rtl"] .user-pill { padding: 5px; }
+}
+
+@media print {
+  #print-receipt {
+    direction: inherit;
+    text-align: start;
+  }
+  #print-receipt th,
+  #print-receipt td { text-align: start; }
+  .receipt-total { text-align: end; }
+}

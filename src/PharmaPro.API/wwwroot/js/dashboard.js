@@ -1,11 +1,12 @@
 import { api } from '/js/api.js';
 import { auth, renderShell } from '/js/auth.js';
 import { ui } from '/js/ui.js';
+import { t } from '/js/i18n.js';
 
 const user = auth.requireAuth(['Admin', 'StockManager', 'SalesClerk']);
 
 if (user) {
-  renderShell('Dashboard & Analytics', '/dashboard.html');
+  renderShell('dashboard.pageTitle', '/dashboard.html');
   if (auth.hasRole('Admin', 'SalesClerk')) document.getElementById('qa-pos').style.display = 'inline-flex';
   if (auth.hasRole('Admin', 'StockManager')) document.getElementById('qa-stockin').style.display = 'inline-flex';
 
@@ -13,6 +14,10 @@ if (user) {
   document.getElementById('expiry-days').addEventListener('change', loadDashboard);
   loadDashboard();
 }
+
+document.addEventListener('languageChanged', () => {
+  if (user) loadDashboard();
+});
 
 let loadSequence = 0;
 
@@ -42,27 +47,37 @@ async function loadDashboard() {
 }
 
 function renderSummary(s) {
-  document.getElementById('kpi-products').textContent = s.totalActiveProducts;
-  document.getElementById('kpi-units').textContent =
-    `${Number(s.totalAvailableUnits || 0).toLocaleString()} active units • ${ui.money(s.estimatedStockValue)} at cost`;
+  document.getElementById('kpi-products').textContent = ui.number(s.totalActiveProducts);
+  document.getElementById('kpi-units').textContent = t('dashboard.activeUnitsAtCost', {
+    units: ui.number(s.totalAvailableUnits),
+    value: ui.money(s.estimatedStockValue)
+  });
 
-  document.getElementById('kpi-low').textContent = s.lowStockCount;
-  document.getElementById('kpi-expiry').textContent = s.nearExpiryCount;
+  document.getElementById('kpi-low').textContent = ui.number(s.lowStockCount);
+  document.getElementById('kpi-expiry').textContent = ui.number(s.nearExpiryCount);
   document.getElementById('kpi-expired-sub').textContent =
     s.expiredWithStockCount > 0
-      ? `${s.expiredWithStockCount} expired batch${s.expiredWithStockCount === 1 ? '' : 'es'} with stock`
-      : 'No expired stock on shelf';
+      ? t(s.expiredWithStockCount === 1 ? 'dashboard.expiredBatchWithStock' : 'dashboard.expiredBatchesWithStock', {
+          count: ui.number(s.expiredWithStockCount)
+        })
+      : t('dashboard.noExpiredStock');
+
+  const todayCount = s.todaySalesCount === 1
+    ? t('dashboard.saleCount', { count: ui.number(s.todaySalesCount) })
+    : t('dashboard.saleCountPlural', { count: ui.number(s.todaySalesCount) });
 
   document.getElementById('kpi-today-sales').textContent = ui.money(s.todayRevenue);
-  document.getElementById('kpi-total-sales').textContent =
-    `Today: ${s.todaySalesCount} sale${s.todaySalesCount === 1 ? '' : 's'} • ` +
-    `All-time: ${s.totalCompletedSalesCount} (${ui.money(s.totalCompletedRevenue)})`;
+  document.getElementById('kpi-total-sales').textContent = t('dashboard.todaySalesSummary', {
+    today: todayCount,
+    total: ui.number(s.totalCompletedSalesCount),
+    revenue: ui.money(s.totalCompletedRevenue)
+  });
 }
 
 function renderTrendChart(points) {
   const container = document.getElementById('sales-chart');
   if (!points.length) {
-    container.innerHTML = `<div class="empty-state">No sales data in this period.</div>`;
+    container.innerHTML = `<div class="empty-state">${t('dashboard.noSalesData')}</div>`;
     return;
   }
 
@@ -97,7 +112,10 @@ function renderTrendChart(points) {
     const y = padT + (plotH - barH);
     const label = p.date.slice(5);
     const showLabel = points.length <= 10 || idx % labelEvery === 0;
-    const tip = `${p.date}: ${ui.money(val)} • ${count} completed sale${count === 1 ? '' : 's'}`;
+    const saleCount = count === 1
+      ? t('dashboard.saleCount', { count: ui.number(count) })
+      : t('dashboard.saleCountPlural', { count: ui.number(count) });
+    const tip = `${p.date}: ${ui.money(val)} • ${saleCount}`;
 
     return `
       <g>
@@ -110,40 +128,44 @@ function renderTrendChart(points) {
     `;
   }).join('');
 
+  const revenueSummary = totalSales === 1
+    ? t('dashboard.revenueSummary', { count: ui.number(totalSales) })
+    : t('dashboard.revenueSummaryPlural', { count: ui.number(totalSales) });
+
   container.innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap;">
       <div style="font-size:12px;color:var(--text-muted);">
         <strong style="color:var(--text);font-size:15px;">${ui.money(totalRevenue)}</strong>
-        <span>revenue • ${totalSales} completed sale${totalSales === 1 ? '' : 's'}</span>
+        <span>${revenueSummary}</span>
       </div>
-      <span class="badge badge-teal">Revenue (EGP) per day</span>
+      <span class="badge badge-teal">${t('dashboard.revenuePerDay')}</span>
     </div>
-    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Daily completed sales revenue chart"
+    <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${t('dashboard.chartAria')}"
          style="width:100%;height:auto;display:block;">
       ${grid}
       ${bars}
     </svg>
     ${hasSales ? '' : `<div style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:-6px;">
-      No completed sales in this period yet.</div>`}
+      ${t('dashboard.noCompletedSalesPeriod')}</div>`}
   `;
 }
 
 function renderTopProducts(items) {
   const el = document.getElementById('top-products');
   if (!items.length) {
-    el.innerHTML = `<div class="empty-state" style="padding:24px;">No completed sales in this window yet.</div>`;
+    el.innerHTML = `<div class="empty-state" style="padding:24px;">${t('dashboard.noCompletedSalesWindow')}</div>`;
     return;
   }
 
   el.innerHTML = items.map((p, idx) => `
     <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
       <div>
-        <span class="badge badge-teal" style="margin-right:6px;">#${idx + 1}</span>
+        <span class="badge badge-teal" style="margin-inline-end:6px;">#${idx + 1}</span>
         <strong>${ui.esc(p.productName)}</strong>
-        <span style="font-size:11px;color:var(--text-muted);margin-left:4px;">${ui.esc(p.sku)}</span>
+        <span style="font-size:11px;color:var(--text-muted);margin-inline-start:4px;">${ui.esc(p.sku)}</span>
       </div>
-      <div style="text-align:right;">
-        <div style="font-weight:700;">${p.quantitySold} sold</div>
+      <div style="text-align:end;">
+        <div style="font-weight:700;">${t('dashboard.sold', { count: ui.number(p.quantitySold) })}</div>
         <div style="font-size:12px;color:var(--primary-text);">${ui.money(p.revenue)}</div>
       </div>
     </div>
@@ -161,11 +183,11 @@ function renderAlerts(alerts) {
             </a>
             <br><span style="font-size:11px;color:var(--text-muted);">${ui.esc(p.sku)}</span>
           </td>
-          <td><span class="badge ${p.availableStock === 0 ? 'badge-danger' : 'badge-warning'}">${p.availableStock}</span></td>
-          <td>${p.reorderLevel}</td>
+          <td><span class="badge ${p.availableStock === 0 ? 'badge-danger' : 'badge-warning'}">${ui.number(p.availableStock)}</span></td>
+          <td>${ui.number(p.reorderLevel)}</td>
         </tr>
       `).join('')
-    : `<tr><td colspan="3" class="empty-state" style="padding:20px;">All products are above reorder level.</td></tr>`;
+    : `<tr><td colspan="3" class="empty-state" style="padding:20px;">${t('dashboard.noLowStock')}</td></tr>`;
 
   const expBody = document.getElementById('near-expiry-tbody');
   expBody.innerHTML = alerts.nearExpiryBatches.length
@@ -175,17 +197,15 @@ function renderAlerts(alerts) {
             <a href="/inventory.html?status=near_expiry" style="color:var(--text);text-decoration:none;">
               <strong>${ui.esc(b.productName)}</strong>
             </a>
-            <br><span style="font-size:11px;color:var(--text-muted);">Batch: ${ui.esc(b.batchNumber)}</span>
+            <br><span style="font-size:11px;color:var(--text-muted);">${t('common.batchLabel')} ${ui.esc(b.batchNumber)}</span>
           </td>
-          <td>${ui.date(b.expiryDate)} <span class="badge badge-warning">${b.daysRemaining}d</span></td>
-          <td><strong>${b.quantityRemaining}</strong></td>
+          <td>${ui.date(b.expiryDate)} <span class="badge badge-warning">${ui.number(b.daysRemaining)}${t('common.daysShort')}</span></td>
+          <td><strong>${ui.number(b.quantityRemaining)}</strong></td>
         </tr>
       `).join('')
-    : `<tr><td colspan="3" class="empty-state" style="padding:20px;">No batches expiring in this window.</td></tr>`;
+    : `<tr><td colspan="3" class="empty-state" style="padding:20px;">${t('dashboard.noExpiringBatches')}</td></tr>`;
 }
 
 function compactMoney(value) {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
-  return String(Math.round(value));
+  return ui.number(value, { notation: 'compact', maximumFractionDigits: 1 });
 }

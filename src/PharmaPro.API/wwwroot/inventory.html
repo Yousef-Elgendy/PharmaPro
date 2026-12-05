@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventory &amp; Batches — PharmaPro</title>
+  <title data-i18n="page.inventory.title">Inventory &amp; Batches — PharmaPro</title>
   <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
@@ -14,16 +14,16 @@
       <main class="page-content">
         <div class="toolbar">
           <div class="toolbar-group">
-            <select id="product-filter" class="select"><option value="">All Products</option></select>
+            <select id="product-filter" class="select"><option value="" data-i18n="inventory.allProducts">All Products</option></select>
             <select id="status-filter" class="select">
-              <option value="">All Batch Statuses (FEFO Order)</option>
-              <option value="active">OK (Active)</option>
-              <option value="near_expiry">Near Expiry</option>
-              <option value="expired">Expired</option>
-              <option value="depleted">Depleted</option>
+              <option value="" data-i18n="inventory.allBatchStatuses">All Batch Statuses (FEFO Order)</option>
+              <option value="active" data-i18n="inventory.statusActive">OK (Active)</option>
+              <option value="near_expiry" data-i18n="batch.near_expiry">Near Expiry</option>
+              <option value="expired" data-i18n="batch.expired">Expired</option>
+              <option value="depleted" data-i18n="batch.depleted">Depleted</option>
             </select>
           </div>
-          <a id="stockin-link" href="/stock-in.html" class="btn btn-primary" style="display:none;">+ Receive Stock-In</a>
+          <a id="stockin-link" href="/stock-in.html" class="btn btn-primary" style="display:none;" data-i18n="inventory.receiveStockIn">+ Receive Stock-In</a>
         </div>
 
         <div class="card">
@@ -31,14 +31,14 @@
             <table>
               <thead>
                 <tr>
-                  <th>Batch #</th>
-                  <th>Medicine</th>
-                  <th>Supplier</th>
-                  <th>Expiry Date</th>
-                  <th>Remaining / Received</th>
-                  <th>Unit Cost</th>
-                  <th>Status</th>
-                  <th id="th-action" style="display:none;">Action</th>
+                  <th data-i18n="inventory.batchNumber">Batch #</th>
+                  <th data-i18n="inventory.medicine">Medicine</th>
+                  <th data-i18n="inventory.supplier">Supplier</th>
+                  <th data-i18n="inventory.expiryDate">Expiry Date</th>
+                  <th data-i18n="inventory.remainingReceived">Remaining / Received</th>
+                  <th data-i18n="inventory.unitCost">Unit Cost</th>
+                  <th data-i18n="inventory.status">Status</th>
+                  <th id="th-action" style="display:none;" data-i18n="inventory.action">Action</th>
                 </tr>
               </thead>
               <tbody id="batches-tbody"></tbody>
@@ -47,8 +47,8 @@
           <div class="pagination">
             <span id="page-info"></span>
             <div class="toolbar-group">
-              <button id="prev-btn" class="btn btn-secondary btn-sm">Previous</button>
-              <button id="next-btn" class="btn btn-secondary btn-sm">Next</button>
+              <button id="prev-btn" class="btn btn-secondary btn-sm" data-i18n="common.previous">Previous</button>
+              <button id="next-btn" class="btn btn-secondary btn-sm" data-i18n="common.next">Next</button>
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@
   <div id="adjust-modal" class="modal-backdrop">
     <div class="modal">
       <div class="modal-header">
-        <h3 style="font-weight:700;">Adjust Batch Stock</h3>
+        <h3 style="font-weight:700;" data-i18n="inventory.adjustTitle">Adjust Batch Stock</h3>
         <button class="btn btn-ghost btn-sm" data-close="adjust-modal">✕</button>
       </div>
       <form id="adjust-form">
@@ -68,17 +68,17 @@
           <input type="hidden" id="adj-batch-id" />
           <p id="adj-batch-info" style="font-weight:600;margin-bottom:12px;"></p>
           <div class="form-group">
-            <label class="form-label">Quantity Delta (e.g. -5 for damaged, +5 for recount) *</label>
+            <label class="form-label" data-i18n="inventory.quantityDelta">Quantity Delta (e.g. -5 for damaged, +5 for recount) *</label>
             <input id="adj-delta" class="input" type="number" required />
           </div>
           <div class="form-group">
-            <label class="form-label">Reason (Mandatory) *</label>
-            <input id="adj-reason" class="input" required placeholder="e.g., Damaged during handling" />
+            <label class="form-label" data-i18n="inventory.reason">Reason (Mandatory) *</label>
+            <input id="adj-reason" class="input" required data-i18n-placeholder="inventory.reasonPlaceholder" placeholder="e.g., Damaged during handling" />
           </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-close="adjust-modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">Apply Adjustment</button>
+          <button type="button" class="btn btn-secondary" data-close="adjust-modal" data-i18n="common.cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" data-i18n="inventory.applyAdjustment">Apply Adjustment</button>
         </div>
       </form>
     </div>
@@ -88,6 +88,7 @@
     import { api } from '/js/api.js';
     import { auth, renderShell } from '/js/auth.js';
     import { ui } from '/js/ui.js';
+    import { t } from '/js/i18n.js';
 
     const user = auth.requireAuth();
     const canAdjust = auth.hasRole('Admin', 'StockManager');
@@ -99,7 +100,7 @@
     const initialProductId = initialParams.get('productId');
 
     if (user) {
-      renderShell('Inventory & Batches (FEFO)', '/inventory.html');
+      renderShell('inventory.pageTitle', '/inventory.html');
       if (canAdjust) {
         document.getElementById('stockin-link').style.display = 'inline-flex';
         document.getElementById('th-action').style.display = 'table-cell';
@@ -110,9 +111,16 @@
     document.querySelectorAll('[data-close]').forEach(b =>
       b.addEventListener('click', () => ui.closeModal(b.dataset.close)));
 
+    document.addEventListener('languageChanged', () => {
+      if (!user) return;
+      const productFilter = document.getElementById('product-filter');
+      if (productFilter.options.length) productFilter.options[0].textContent = t('inventory.allProducts');
+      loadBatches();
+    });
+
     async function init() {
       const pRes = await api.get('/products?pageSize=100');
-      document.getElementById('product-filter').innerHTML = '<option value="">All Products</option>' +
+      document.getElementById('product-filter').innerHTML = `<option value="">${t('inventory.allProducts')}</option>` +
         pRes.data.map(p => `<option value="${p.id}">${ui.esc(p.name)} (${ui.esc(p.sku)})</option>`).join('');
       if (initialStatus) document.getElementById('status-filter').value = initialStatus;
       if (initialProductId) document.getElementById('product-filter').value = initialProductId;
@@ -131,23 +139,26 @@
       const tbody = document.getElementById('batches-tbody');
 
       if (!res.data.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No batches found.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">${t('inventory.noBatches')}</td></tr>`;
       } else {
         tbody.innerHTML = res.data.map(b => `
           <tr>
             <td><strong>${ui.esc(b.batchNumber)}</strong></td>
             <td>${ui.esc(b.productName)}<br><span style="font-size:11px;color:var(--text-muted);">${ui.esc(b.productSKU)}</span></td>
             <td>${ui.esc(b.supplierName)}</td>
-            <td>${ui.date(b.expiryDate)} <span style="font-size:11px;color:var(--text-muted);">(${b.daysUntilExpiry}d)</span></td>
-            <td><strong>${b.quantityRemaining}</strong> / ${b.quantityReceived}</td>
+            <td>${ui.date(b.expiryDate)} <span style="font-size:11px;color:var(--text-muted);">(${ui.number(b.daysUntilExpiry)}${t('common.daysShort')})</span></td>
+            <td><strong>${ui.number(b.quantityRemaining)}</strong> / ${ui.number(b.quantityReceived)}</td>
             <td>${ui.money(b.costPrice)}</td>
             <td>${ui.batchBadge(b.status)}</td>
-            ${canAdjust ? `<td><button class="btn btn-secondary btn-sm" onclick="window.openAdjust(${b.id}, '${ui.esc(b.batchNumber)}', ${b.quantityRemaining})">Adjust</button></td>` : ''}
+            ${canAdjust ? `<td><button class="btn btn-secondary btn-sm" onclick="window.openAdjust(${b.id}, '${ui.esc(b.batchNumber)}', ${b.quantityRemaining})">${t('inventory.adjust')}</button></td>` : ''}
           </tr>
         `).join('');
       }
 
-      document.getElementById('page-info').textContent = `Page ${page} of ${totalPages}`;
+      document.getElementById('page-info').textContent = t('common.pageOf', {
+        page: ui.number(page),
+        total: ui.number(totalPages)
+      });
       document.getElementById('prev-btn').disabled = page <= 1;
       document.getElementById('next-btn').disabled = page >= totalPages;
     }
@@ -159,7 +170,10 @@
 
     window.openAdjust = (id, batchNumber, remaining) => {
       document.getElementById('adj-batch-id').value = id;
-      document.getElementById('adj-batch-info').textContent = `Batch ${batchNumber} (Current remaining: ${remaining})`;
+      document.getElementById('adj-batch-info').textContent = t('inventory.batchInfo', {
+        batch: batchNumber,
+        remaining: ui.number(remaining)
+      });
       document.getElementById('adj-delta').value = '';
       document.getElementById('adj-reason').value = '';
       ui.openModal('adjust-modal');
@@ -173,7 +187,7 @@
           quantityDelta: Number(document.getElementById('adj-delta').value),
           reason: document.getElementById('adj-reason').value.trim()
         });
-        ui.toast('Batch stock adjusted.');
+        ui.toast(t('inventory.adjusted'));
         ui.closeModal('adjust-modal');
         loadBatches();
       } catch (err) { ui.toast(err.message, 'error'); }
